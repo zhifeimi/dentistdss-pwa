@@ -1,5 +1,6 @@
 import { Box } from '@mui/material';
 import React from 'react';
+import { useLocation } from 'react-router';
 import Header from '../../components/Home/Header';
 import FloatingChatHelper from '../../components/Home/Helper';
 import Footer from '../../components/Footer';
@@ -14,13 +15,16 @@ interface HomeProps {
 
 /** Public layout: page metadata, fixed header, page content, Dentabot helper, footer. */
 const Home: React.FC<HomeProps> = ({ children, isMobile, darkMode, toggleDarkMode }) => {
+  const { pathname } = useLocation();
+  const isHomePage = pathname === '/';
+
   return (
     <>
       <Box
         sx={{
           display: 'flex',
           flexDirection: 'column',
-          pt: { xs: '60px', md: '68px' },
+          pt: isHomePage ? 0 : { xs: '60px', md: '68px' },
           minHeight: '70vh',
         }}
       >

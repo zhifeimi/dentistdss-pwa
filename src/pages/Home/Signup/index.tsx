@@ -160,7 +160,7 @@ const Signup: React.FC = () => {
       <GoogleAuthProvider>
       <AuthLayout
         title="Create your account"
-        subtitle="For patients. Book visits, ask Dentabot and keep your records in one place."
+        subtitle="For patients. Book visits online, ask Dentabot, and keep your dental records in one place."
       >
           <Box component="form" onSubmit={handleSubmit} noValidate>
             <TextField

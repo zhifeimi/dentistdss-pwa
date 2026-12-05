@@ -3,13 +3,14 @@ import { Link as RouterLink } from 'react-router';
 import {
   Avatar,
   Box,
-  Chip,
   Drawer,
   List,
   ListItem,
   ListItemButton,
   ListItemIcon,
   ListItemText,
+  ToggleButton,
+  ToggleButtonGroup,
   Typography,
 } from '@mui/material';
 import { alpha } from '@mui/material/styles';
@@ -17,6 +18,8 @@ import { Wordmark } from '../../shared/BrandMark';
 import { getDisplayName, getInitials } from '../../../utils/dashboard/dashboardUtils';
 import { roleMeta } from '../../../utils/dashboard/roleConfig';
 import { User, UserRole, DashboardSection } from '../../../types';
+
+const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
 interface SidebarProps {
   isSmUp: boolean;
@@ -36,8 +39,9 @@ interface SidebarProps {
 }
 
 /**
- * Sidebar — brand, the clinic and role the user is working as, the role's
+ * Sidebar: brand, the clinic and role the user is working as, the role's
  * sections, and who is signed in. Permanent from `sm` up, a drawer below.
+ * Pure Atkinson Hyperlegible Next sans-serif throughout.
  */
 const Sidebar: React.FC<SidebarProps> = ({
   isSmUp,
@@ -55,9 +59,15 @@ const Sidebar: React.FC<SidebarProps> = ({
   const avatarSrc = currentUser?.avatarUrl || currentUser?.photoURL || currentUser?.profilePicture || '';
   const roleLabel = activeRoleKey ? roleMeta[activeRoleKey as UserRole]?.label : undefined;
 
+  const handleRoleChange = (_event: React.MouseEvent<HTMLElement>, nextRole: UserRole | null) => {
+    if (nextRole) {
+      setActiveRoleKey(nextRole);
+    }
+  };
+
   const drawerContent = (
-    <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      {/* Same height as the header so the two hairlines meet */}
+    <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', bgcolor: 'background.paper' }}>
+      {/* Same height as the header so the two hairlines meet cleanly */}
       <Box
         sx={{
           minHeight: { xs: 56, sm: 64 },
@@ -79,47 +89,58 @@ const Sidebar: React.FC<SidebarProps> = ({
       </Box>
 
       {/* Where and as whom the user is working */}
-      <Box sx={{ px: 2.5, pt: 2.5, pb: 1.5 }}>
+      <Box sx={{ px: 2.5, pt: 2.25, pb: 1.75, borderBottom: 1, borderColor: 'divider' }}>
         {currentUser?.clinicName && (
-          <Typography variant="subtitle2" noWrap title={currentUser.clinicName}>
+          <Typography variant="subtitle2" noWrap title={currentUser.clinicName} sx={{ fontWeight: 700 }}>
             {currentUser.clinicName}
           </Typography>
         )}
         {rolesWithComponents.length > 1 ? (
-          <Box
-            role="group"
+          <ToggleButtonGroup
+            exclusive
+            size="small"
+            fullWidth
+            value={activeRoleKey ?? ''}
+            onChange={handleRoleChange}
             aria-label="Switch role"
-            sx={{ mt: 1, display: 'flex', flexWrap: 'wrap', gap: 0.75 }}
+            sx={{
+              mt: currentUser?.clinicName ? 1.25 : 0,
+              display: 'flex',
+              flexWrap: 'wrap',
+              '& .MuiToggleButton-root': {
+                flex: '1 1 auto',
+                px: 1.25,
+                py: 0.5,
+                fontSize: '0.8125rem',
+                lineHeight: 1.35,
+                borderColor: 'divider',
+                transition: `background-color 160ms ${EASE_OUT}, color 160ms ${EASE_OUT}, border-color 160ms ${EASE_OUT}`,
+              },
+            }}
           >
-            {rolesWithComponents.map(({ key }) => {
-              const active = activeRoleKey === key;
-              return (
-                <Chip
-                  key={key}
-                  label={roleMeta[key]?.label}
-                  size="small"
-                  variant={active ? 'filled' : 'outlined'}
-                  color={active ? 'primary' : 'default'}
-                  aria-pressed={active}
-                  onClick={() => setActiveRoleKey(key)}
-                />
-              );
-            })}
-          </Box>
+            {rolesWithComponents.map(({ key }) => (
+              <ToggleButton key={key} value={key} aria-pressed={activeRoleKey === key}>
+                {roleMeta[key]?.label}
+              </ToggleButton>
+            ))}
+          </ToggleButtonGroup>
         ) : (
           roleLabel && (
-            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+            <Typography
+              variant="body2"
+              sx={{ color: 'text.secondary', mt: currentUser?.clinicName ? 0.25 : 0 }}
+            >
               {roleLabel}
             </Typography>
           )
         )}
       </Box>
 
-      <List sx={{ flex: 1, overflow: 'auto', px: 1.5, py: 0.5 }}>
+      <List sx={{ flex: 1, overflow: 'auto', px: 1.5, py: 1.5 }}>
         {activeRoleSections.map((section) => {
           const selected = section.id === activeSectionKey;
           return (
-            <ListItem key={section.id} disablePadding sx={{ mb: 0.25 }}>
+            <ListItem key={section.id} disablePadding sx={{ mb: 0.35 }}>
               <ListItemButton
                 selected={selected}
                 aria-current={selected ? 'page' : undefined}
@@ -127,15 +148,33 @@ const Sidebar: React.FC<SidebarProps> = ({
                   setActiveSectionKey(section.id);
                   if (!isSmUp) handleDrawerToggle();
                 }}
-                sx={{ minHeight: 44, px: 1.5 }}
+                sx={(theme) => ({
+                  minHeight: 44,
+                  px: 1.5,
+                  borderRadius: 1,
+                  boxShadow: selected ? `inset 3px 0 0 ${theme.palette.primary.main}` : 'none',
+                  transition: `background-color 160ms ${EASE_OUT}, color 160ms ${EASE_OUT}`,
+                })}
               >
-                <ListItemIcon sx={{ color: 'text.secondary', '& svg': { fontSize: 20 } }}>
+                <ListItemIcon
+                  sx={{
+                    color: selected ? 'primary.main' : 'text.secondary',
+                    minWidth: 34,
+                    '& svg': { fontSize: 20 },
+                  }}
+                >
                   {section.icon}
                 </ListItemIcon>
                 <ListItemText
                   primary={section.label}
                   slotProps={{
-                    primary: { variant: 'body2', sx: { fontWeight: selected ? 650 : 500 } },
+                    primary: {
+                      variant: 'body2',
+                      sx: {
+                        fontWeight: selected ? 650 : 500,
+                        color: selected ? 'primary.main' : 'text.primary',
+                      },
+                    },
                   }}
                 />
               </ListItemButton>
@@ -154,6 +193,7 @@ const Sidebar: React.FC<SidebarProps> = ({
           gap: 1.5,
           borderTop: 1,
           borderColor: 'divider',
+          bgcolor: 'var(--dss-surface-subtle, transparent)',
         }}
       >
         <Avatar
@@ -170,10 +210,10 @@ const Sidebar: React.FC<SidebarProps> = ({
           {getInitials(currentUser)}
         </Avatar>
         <Box sx={{ minWidth: 0 }}>
-          <Typography variant="body2" noWrap sx={{ fontWeight: 600 }}>
+          <Typography variant="body2" noWrap sx={{ fontWeight: 650 }}>
             {getDisplayName(currentUser)}
           </Typography>
-          <Typography variant="caption" noWrap component="p" sx={{ color: 'text.secondary' }}>
+          <Typography variant="caption" noWrap component="p" sx={{ m: 0, color: 'text.secondary' }}>
             {currentUser?.email}
           </Typography>
         </Box>
@@ -193,6 +233,8 @@ const Sidebar: React.FC<SidebarProps> = ({
             boxSizing: 'border-box',
             width: drawerWidth,
             bgcolor: 'background.paper',
+            borderRight: 1,
+            borderColor: 'divider',
           },
         }}
       >

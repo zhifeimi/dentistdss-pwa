@@ -1,18 +1,18 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   alpha,
-  Container,
-  Typography,
+  Box,
   Button,
-  RadioGroup,
+  Container,
+  FormControl,
   FormControlLabel,
   FormLabel,
-  Radio,
-  Box,
   LinearProgress,
   Link,
+  Radio,
+  RadioGroup,
+  Typography,
   useTheme,
-  FormControl
 } from '@mui/material';
 import { Link as RouterLink } from 'react-router';
 
@@ -34,63 +34,123 @@ interface UserAnswers {
   [questionId: string]: string;
 }
 
-// Questions data as provided previously
-const userProvidedQuestions = [
+const CHECK_IN_QUESTIONS = [
   {
-    q: '🪥 How often do you brush your teeth daily?',
+    q: 'How many times a day do you brush your teeth?',
     a: ['Once', 'Twice', 'More than twice'],
-    correct: ['Twice', 'More than twice']
-  },
-  { q: '🧵 Do you floss daily?', a: ['Yes', 'No'], correct: ['Yes'] },
-  { q: '🦷 How often do you visit the dentist?', a: ['Yearly', 'Every few years', 'Never'], correct: ['Yearly'] },
-  { q: '🍭 Do you eat sugary snacks often?', a: ['Yes', 'No', 'Sometimes'], correct: ['No'] },
-  { q: '🧃 Do you drink soft drinks regularly?', a: ['Yes', 'No'], correct: ['No'] },
-  {
-    q: '⏰ How long do you brush your teeth each time?',
-    a: ['Less than 1 min', '1-2 mins', 'More than 2 mins'],
-    correct: ['1-2 mins', 'More than 2 mins']
-  },
-  { q: '😬 Do your gums bleed while brushing?', a: ['Yes', 'No'], correct: ['No'] },
-  { q: '🛌 Do you brush before going to bed?', a: ['Yes', 'No'], correct: ['Yes'] },
-  {
-    q: '👶 Do your children also follow proper dental hygiene?',
-    a: ['Yes', 'No', 'I don\'t have kids'],
-    correct: ['Yes', 'I don\'t have kids']
+    correct: ['Twice', 'More than twice'],
   },
   {
-    q: '📆 When was your last dental check-up?',
-    a: ['Within 6 months', '1 year ago', 'More than 1 year ago'],
-    correct: ['Within 6 months']
+    q: 'Do you clean between your teeth with floss or interdental brushes each day?',
+    a: ['Yes', 'No'],
+    correct: ['Yes'],
   },
-  { q: '🪞 Do you check your teeth for plaque or tartar?', a: ['Yes', 'No'], correct: ['Yes'] },
-  { q: '🪥 What kind of toothbrush do you use?', a: ['Manual', 'Electric', 'Other'], correct: ['Electric'] },
-  { q: '🧼 Do you use mouthwash daily?', a: ['Yes', 'No'], correct: ['Yes'] },
-  { q: '🍽️ Do you brush your teeth after meals?', a: ['Yes', 'Sometimes', 'No'], correct: ['Yes'] },
-  { q: '🦠 Have you ever had a cavity filled?', a: ['Yes', 'No'], correct: ['No'] },
-  { q: '🧀 Do you consume a lot of dairy products?', a: ['Yes', 'No'], correct: ['Yes'] },
-  { q: '😷 Do you suffer from bad breath often?', a: ['Yes', 'No'], correct: ['No'] },
-  { q: '💧 Do you drink enough water daily?', a: ['Yes', 'No'], correct: ['Yes'] },
-  { q: '😴 Do you grind your teeth while sleeping?', a: ['Yes', 'No', 'I don\'t know'], correct: ['No'] },
-  { q: '🪥 Do you replace your toothbrush every 3 months?', a: ['Yes', 'No'], correct: ['Yes'] }
+  {
+    q: 'How often do you book a routine dental check-up?',
+    a: ['Yearly', 'Every few years', 'Never'],
+    correct: ['Yearly'],
+  },
+  {
+    q: 'Do you eat sugary snacks often between meals?',
+    a: ['Yes', 'Sometimes', 'No'],
+    correct: ['No'],
+  },
+  {
+    q: 'Do you drink soft drinks or sweetened beverages regularly?',
+    a: ['Yes', 'No'],
+    correct: ['No'],
+  },
+  {
+    q: 'How long do you usually brush your teeth each time?',
+    a: ['Less than 1 minute', '1 to 2 minutes', '2 minutes or more'],
+    correct: ['1 to 2 minutes', '2 minutes or more'],
+  },
+  {
+    q: 'Do your gums bleed when you brush or floss?',
+    a: ['Yes', 'No'],
+    correct: ['No'],
+  },
+  {
+    q: 'Do you brush your teeth before going to sleep each night?',
+    a: ['Yes', 'No'],
+    correct: ['Yes'],
+  },
+  {
+    q: 'If you have children, do they follow a daily brushing routine?',
+    a: ['Yes', 'No', "I don't have children"],
+    correct: ['Yes', "I don't have children"],
+  },
+  {
+    q: 'When was your last dental check-up?',
+    a: ['Within the last 6 months', 'About a year ago', 'More than a year ago'],
+    correct: ['Within the last 6 months'],
+  },
+  {
+    q: 'Do you check your teeth and gums regularly for plaque build-up or changes?',
+    a: ['Yes', 'No'],
+    correct: ['Yes'],
+  },
+  {
+    q: 'What type of toothbrush do you use most often?',
+    a: ['Manual', 'Electric', 'Other'],
+    correct: ['Electric'],
+  },
+  {
+    q: 'Do you use a fluoride or dentist-recommended mouthwash as part of your routine?',
+    a: ['Yes', 'No'],
+    correct: ['Yes'],
+  },
+  {
+    q: 'Do you rinse with water or brush after meals when you can?',
+    a: ['Yes', 'Sometimes', 'No'],
+    correct: ['Yes'],
+  },
+  {
+    q: 'Have you ever needed a filling for a cavity?',
+    a: ['Yes', 'No'],
+    correct: ['No'],
+  },
+  {
+    q: 'Do you include calcium-rich foods such as dairy or fortified alternatives in your diet?',
+    a: ['Yes', 'No'],
+    correct: ['Yes'],
+  },
+  {
+    q: 'Do you often notice persistent bad breath?',
+    a: ['Yes', 'No'],
+    correct: ['No'],
+  },
+  {
+    q: 'Do you drink tap water regularly throughout the day?',
+    a: ['Yes', 'No'],
+    correct: ['Yes'],
+  },
+  {
+    q: 'Do you clench or grind your teeth while sleeping?',
+    a: ['Yes', 'No', "I'm not sure"],
+    correct: ['No'],
+  },
+  {
+    q: 'Do you replace your toothbrush or brush head every 3 months?',
+    a: ['Yes', 'No'],
+    correct: ['Yes'],
+  },
 ];
 
-const quizQuestions: QuizQuestion[] = userProvidedQuestions.map((item, index) => ({
+const quizQuestions: QuizQuestion[] = CHECK_IN_QUESTIONS.map((item, index) => ({
   id: `q${index + 1}`,
   question: item.q,
   options: item.a,
   correctAnswers: item.correct,
 }));
 
+const OPTION_TRANSITION =
+  'border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms cubic-bezier(0.22, 1, 0.36, 1)';
+
 /**
- * Quiz - Interactive dental health quiz
- * 
- * Features:
- * - 20 dental health questions with multiple choice answers
- * - Auto-advance functionality after answer selection
- * - Progress tracking with visual progress bar
- * - Detailed results with correct/incorrect answers
- * - Retake functionality
- * - Responsive design with dark mode support
+ * Quiz: 20-question oral health habit check-in. Answers stay entirely in the
+ * browser with no account required, and the summary links straight to guides
+ * and local clinic booking.
  */
 const Quiz: React.FC = () => {
   const theme = useTheme();
@@ -99,10 +159,10 @@ const Quiz: React.FC = () => {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState<number>(0);
   const [userAnswers, setUserAnswers] = useState<UserAnswers>({});
   const [showResults, setShowResults] = useState<boolean>(false);
-  const autoAdvanceTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const autoAdvanceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const handleOptionSelect = (questionId: string, answer: string) => {
-    setUserAnswers(prevAnswers => ({
+    setUserAnswers((prevAnswers) => ({
       ...prevAnswers,
       [questionId]: answer,
     }));
@@ -114,17 +174,15 @@ const Quiz: React.FC = () => {
     if (questionId === quizQuestions[currentQuestionIndex].id) {
       autoAdvanceTimerRef.current = setTimeout(() => {
         if (currentQuestionIndex < quizQuestions.length - 1) {
-          setCurrentQuestionIndex(prevIndex => prevIndex + 1);
+          setCurrentQuestionIndex((prevIndex) => prevIndex + 1);
         } else {
           setShowResults(true);
         }
-      }, 200); // Auto-advance after 0.2 seconds
+      }, 200);
     }
   };
 
   useEffect(() => {
-    // Clear timer if the current question changes for reasons other than auto-advance itself
-    // or if component unmounts
     return () => {
       if (autoAdvanceTimerRef.current) {
         clearTimeout(autoAdvanceTimerRef.current);
@@ -134,15 +192,15 @@ const Quiz: React.FC = () => {
 
   const handlePreviousQuestion = () => {
     if (autoAdvanceTimerRef.current) clearTimeout(autoAdvanceTimerRef.current);
-    setCurrentQuestionIndex(prevIndex => prevIndex - 1);
+    setCurrentQuestionIndex((prevIndex) => prevIndex - 1);
   };
 
   const handleNextQuestion = () => {
     if (autoAdvanceTimerRef.current) clearTimeout(autoAdvanceTimerRef.current);
     if (currentQuestionIndex < quizQuestions.length - 1) {
-      setCurrentQuestionIndex(prevIndex => prevIndex + 1);
+      setCurrentQuestionIndex((prevIndex) => prevIndex + 1);
     } else {
-      setShowResults(true); // Should be "View Results" button
+      setShowResults(true);
     }
   };
 
@@ -156,78 +214,120 @@ const Quiz: React.FC = () => {
   const currentQuestion = quizQuestions[currentQuestionIndex];
   const progress = ((currentQuestionIndex + 1) / quizQuestions.length) * 100;
 
-  const card = {
-    p: { xs: 2.5, sm: 4 },
+  const sheetSx = {
+    maxWidth: 720,
+    mx: 'auto',
+    p: { xs: 2.5, sm: 4.5 },
     bgcolor: 'background.paper',
     border: 1,
     borderColor: 'divider',
-    borderRadius: 2,
+    borderRadius: 2.5,
   } as const;
 
   if (showResults) {
     let score = 0;
-    quizQuestions.forEach(q => {
+    quizQuestions.forEach((q) => {
       if (q.correctAnswers.includes(userAnswers[q.id])) {
         score++;
       }
     });
 
     return (
-      <Container component="main" maxWidth="md" sx={{ py: { xs: 3, sm: 6 } }}>
-        <Box sx={card}>
-          <Typography variant="h4" component="h1">
-            Your results
+      <Container
+        component="main"
+        maxWidth="md"
+        sx={{ py: { xs: 4, md: 6 }, px: { xs: 2, sm: 3, md: 4 } }}
+      >
+        <Box sx={sheetSx}>
+          <Typography variant="h2" component="h1">
+            Your daily habit summary
           </Typography>
-          <Typography sx={{ mt: 1, color: 'text.secondary' }}>
-            Your habits match our recommendation on {score} of {quizQuestions.length} questions.
+          <Typography
+            sx={{
+              mt: 1.5,
+              fontSize: '1rem',
+              lineHeight: 1.65,
+              color: 'text.secondary',
+              maxWidth: '60ch',
+              fontVariantNumeric: 'tabular-nums',
+            }}
+          >
+            Your habits match our general guidance on {score} of {quizQuestions.length} questions.
+            This check-in is for everyday awareness and stays in your browser.
           </Typography>
-          <Box component="ol" sx={{ listStyle: 'none', p: 0, m: 0, mt: 3 }}>
-            {quizQuestions.map(q => {
+
+          <Box component="ol" sx={{ listStyle: 'none', p: 0, m: 0, mt: 3.5 }}>
+            {quizQuestions.map((q) => {
               const userAnswer = userAnswers[q.id];
-              const isCorrect = userAnswer !== undefined && q.correctAnswers.includes(userAnswer);
-              const tone = isCorrect ? 'success.main' : 'error.main';
+              const isAligned = userAnswer !== undefined && q.correctAnswers.includes(userAnswer);
+              const tone = isAligned ? 'success.main' : 'secondary.main';
               return (
                 <Box
                   component="li"
                   key={q.id}
-                  sx={{ py: 2, pl: 2, borderTop: 1, borderColor: 'divider', position: 'relative' }}
+                  sx={{
+                    py: 2.25,
+                    pl: 2.25,
+                    borderTop: 1,
+                    borderColor: 'divider',
+                    position: 'relative',
+                  }}
                 >
-                  <Box sx={{ position: 'absolute', left: 0, top: 16, bottom: 16, width: 3, borderRadius: 1, bgcolor: tone }} />
-                  <Typography sx={{ fontWeight: 650 }}>{q.question}</Typography>
-                  <Typography variant="body2" sx={{ mt: 0.5, color: 'text.secondary' }}>
+                  <Box
+                    aria-hidden
+                    sx={{
+                      position: 'absolute',
+                      left: 0,
+                      top: 18,
+                      bottom: 18,
+                      width: 3,
+                      borderRadius: 1,
+                      bgcolor: tone,
+                    }}
+                  />
+                  <Typography sx={{ fontSize: '1rem', fontWeight: 650, lineHeight: 1.45 }}>
+                    {q.question}
+                  </Typography>
+                  <Typography variant="body2" sx={{ mt: 0.75, color: 'text.secondary' }}>
                     Your answer:{' '}
                     <Box component="span" sx={{ fontWeight: 650, color: tone }}>
                       {userAnswer || 'Not answered'}
                     </Box>
                   </Typography>
-                  <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                    We recommend:{' '}
-                    <Box component="span" sx={{ fontWeight: 650, color: 'text.primary' }}>
-                      {q.correctAnswers.join(', ')}
+                  <Typography variant="body2" sx={{ mt: 0.25, color: 'text.secondary' }}>
+                    Recommended habit:{' '}
+                    <Box component="span" sx={{ fontWeight: 600, color: 'text.primary' }}>
+                      {q.correctAnswers.join(' or ')}
                     </Box>
                   </Typography>
                 </Box>
               );
             })}
           </Box>
-          <Box component="section" aria-labelledby="keep-learning" sx={{ mt: 3, pt: 3, borderTop: 1, borderColor: 'divider' }}>
-            <Typography id="keep-learning" variant="h6" component="h2">
+
+          <Box
+            component="section"
+            aria-labelledby="keep-learning"
+            sx={{ mt: 4, pt: 3.5, borderTop: 1, borderColor: 'divider' }}
+          >
+            <Typography id="keep-learning" variant="h5" component="h2">
               Keep learning
             </Typography>
-            <Box component="ul" sx={{ pl: 2.5, mt: 1, mb: 0 }}>
+            <Box component="ul" sx={{ pl: 2.5, mt: 1.5, mb: 0 }}>
               {QUIZ_GUIDES.map(({ label, to }) => (
-                <li key={to}>
+                <Typography key={to} component="li" sx={{ mb: 0.75, fontSize: '1rem', lineHeight: 1.6 }}>
                   <Link component={RouterLink} to={to}>{label}</Link>
-                </li>
+                </Typography>
               ))}
             </Box>
           </Box>
-          <Box sx={{ display: 'flex', gap: 1.5, mt: 3, flexWrap: 'wrap' }}>
-            <Button variant="contained" onClick={handleRetakeQuiz}>
-              Retake quiz
-            </Button>
-            <Button component={RouterLink} to="/find-a-clinic" variant="outlined">
+
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mt: 4, flexWrap: 'wrap' }}>
+            <Button component={RouterLink} to="/find-a-clinic" variant="contained" size="large">
               Find a clinic
+            </Button>
+            <Button variant="outlined" size="large" onClick={handleRetakeQuiz}>
+              Retake check-in
             </Button>
           </Box>
         </Box>
@@ -237,40 +337,61 @@ const Quiz: React.FC = () => {
 
   if (!currentQuestion) {
     return (
-      <Container maxWidth="md" sx={{ py: 4, textAlign: 'center' }}>
-        <Typography variant="h6">Loading quiz…</Typography>
+      <Container maxWidth="md" sx={{ py: 6, textAlign: 'center' }}>
+        <Typography sx={{ fontSize: '1rem' }}>Loading check-in…</Typography>
       </Container>
     );
   }
 
   return (
-    <Container component="main" maxWidth="md" sx={{ py: { xs: 3, sm: 6 } }}>
-      <Box sx={card}>
-        <Typography variant="h4" component="h1">
-          Dental hygiene quiz
+    <Container
+      component="main"
+      maxWidth="md"
+      sx={{ py: { xs: 4, md: 6 }, px: { xs: 2, sm: 3, md: 4 } }}
+    >
+      <Box sx={sheetSx}>
+        <Typography variant="h2" component="h1">
+          Oral health check-in
         </Typography>
-        {currentQuestionIndex === 0 && (
-          <Typography sx={{ mt: 1.5, color: 'text.secondary', maxWidth: '60ch' }}>
-            Check your everyday habits against common dental advice: brushing, flossing, sugary food
-            and drinks, check-ups and your children's routine. There are {quizQuestions.length} quick
-            questions and you don't need an account. At the end you'll see which habits match our
-            recommendations and where to read more.
+        <Typography
+          sx={{
+            mt: 1.5,
+            fontSize: '1rem',
+            lineHeight: 1.65,
+            color: 'text.secondary',
+            maxWidth: '60ch',
+          }}
+        >
+          Review your everyday habits across brushing, flossing, diet, and routine check-ups. No
+          account is needed, and your answers stay in your browser.
+        </Typography>
+
+        <Box sx={{ mt: 3.5, mb: 4 }}>
+          <Typography
+            variant="body2"
+            sx={{ color: 'text.secondary', fontVariantNumeric: 'tabular-nums' }}
+          >
+            Question {currentQuestionIndex + 1} of {quizQuestions.length}
           </Typography>
-        )}
-        <Typography variant="body2" sx={{ mt: 1, color: 'text.secondary' }}>
-          Question {currentQuestionIndex + 1} of {quizQuestions.length}
-        </Typography>
-        <LinearProgress
-          variant="determinate"
-          value={progress}
-          aria-label="Quiz progress"
-          sx={{ mt: 1.5, mb: 4, height: 6, borderRadius: 3 }}
-        />
+          <LinearProgress
+            variant="determinate"
+            value={progress}
+            aria-label="Check-in progress"
+            sx={{ mt: 1.25, height: 4, borderRadius: 2 }}
+          />
+        </Box>
 
         <FormControl component="fieldset" fullWidth>
           <FormLabel
             component="legend"
-            sx={{ typography: 'h6', color: 'text.primary', mb: 2, '&.Mui-focused': { color: 'text.primary' } }}
+            sx={{
+              fontSize: '1.125rem',
+              fontWeight: 650,
+              lineHeight: 1.45,
+              color: 'text.primary',
+              mb: 2.5,
+              '&.Mui-focused': { color: 'text.primary' },
+            }}
           >
             {currentQuestion.question}
           </FormLabel>
@@ -290,13 +411,21 @@ const Quiz: React.FC = () => {
                   label={option}
                   sx={{
                     m: 0,
-                    px: 1,
-                    py: 0.5,
+                    px: 2,
+                    py: 1,
                     border: 1,
-                    borderRadius: 1,
+                    borderRadius: 2,
                     borderColor: selected ? 'primary.main' : 'divider',
-                    bgcolor: selected ? alpha(theme.palette.primary.main, isDarkMode ? 0.16 : 0.08) : 'transparent',
-                    '&:hover': { borderColor: 'primary.main' },
+                    bgcolor: selected
+                      ? alpha(theme.palette.primary.main, isDarkMode ? 0.16 : 0.07)
+                      : 'transparent',
+                    transition: OPTION_TRANSITION,
+                    '&:hover': {
+                      borderColor: 'primary.main',
+                      bgcolor: selected
+                        ? alpha(theme.palette.primary.main, isDarkMode ? 0.18 : 0.09)
+                        : alpha(theme.palette.primary.main, isDarkMode ? 0.06 : 0.03),
+                    },
                   }}
                 />
               );
@@ -304,8 +433,22 @@ const Quiz: React.FC = () => {
           </RadioGroup>
         </FormControl>
 
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 4 }}>
-          <Button variant="outlined" onClick={handlePreviousQuestion} disabled={currentQuestionIndex === 0}>
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            mt: 4,
+            pt: 3,
+            borderTop: 1,
+            borderColor: 'divider',
+          }}
+        >
+          <Button
+            variant="outlined"
+            onClick={handlePreviousQuestion}
+            disabled={currentQuestionIndex === 0}
+          >
             Previous
           </Button>
           {currentQuestionIndex < quizQuestions.length - 1 ? (
@@ -314,7 +457,7 @@ const Quiz: React.FC = () => {
             </Button>
           ) : (
             <Button variant="contained" onClick={() => setShowResults(true)}>
-              See results
+              See summary
             </Button>
           )}
         </Box>
