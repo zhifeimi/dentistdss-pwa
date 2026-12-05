@@ -60,6 +60,8 @@ const greeting = (role: UserRole, firstName?: string, lastName?: string) => {
   return name ? `${part}, ${name}` : part;
 };
 
+const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
 /** A ruled row of the day ledger: time in the gutter, who and what beside it. */
 const AgendaRow: React.FC<{
   appointment: Appointment;
@@ -70,23 +72,32 @@ const AgendaRow: React.FC<{
 }> = ({ appointment, showDentist, isNext, isPast, ruled }) => (
   <Box
     component="li"
-    sx={(theme) => ({
-      display: 'grid',
-      gridTemplateColumns: { xs: '72px 1fr', sm: '88px 1fr auto' },
-      columnGap: 2,
-      rowGap: 0.75,
-      alignItems: 'center',
-      px: { xs: 2, sm: 2.5 },
-      py: 1.75,
-      borderTop: ruled ? 1 : 0,
-      borderColor: 'divider',
-      boxShadow: isNext ? `inset 3px 0 0 ${theme.palette.primary.main}` : 'none',
-      bgcolor: isNext ? alpha(theme.palette.primary.main, theme.palette.mode === 'light' ? 0.05 : 0.1) : 'transparent',
-      color: isPast ? 'text.secondary' : 'text.primary',
-    })}
+    sx={(theme) => {
+      const isLight = theme.palette.mode === 'light';
+      return {
+        display: 'grid',
+        gridTemplateColumns: { xs: '76px 1fr', sm: '92px 1fr auto' },
+        columnGap: 2,
+        rowGap: 0.75,
+        alignItems: 'center',
+        px: { xs: 2, sm: 2.5 },
+        py: 1.85,
+        borderTop: ruled ? 1 : 0,
+        borderColor: 'divider',
+        boxShadow: isNext ? `inset 3px 0 0 ${theme.palette.primary.main}` : 'none',
+        bgcolor: isNext ? alpha(theme.palette.primary.main, isLight ? 0.05 : 0.11) : 'transparent',
+        color: isPast ? 'text.secondary' : 'text.primary',
+        transition: `background-color 160ms ${EASE_OUT}`,
+        '&:hover': {
+          bgcolor: isNext
+            ? alpha(theme.palette.primary.main, isLight ? 0.08 : 0.16)
+            : alpha(theme.palette.primary.main, isLight ? 0.03 : 0.06),
+        },
+      };
+    }}
   >
     <Box sx={{ fontVariantNumeric: 'tabular-nums' }}>
-      <Typography variant="subtitle2" component="p" sx={{ color: 'inherit' }}>
+      <Typography variant="subtitle2" component="p" sx={{ color: 'inherit', fontWeight: 650 }}>
         {clock(appointment.startTime) || 'Time TBC'}
       </Typography>
       {appointment.endTime && (
@@ -96,10 +107,10 @@ const AgendaRow: React.FC<{
       )}
     </Box>
     <Box sx={{ minWidth: 0 }}>
-      <Typography variant="subtitle2" component="p" noWrap sx={{ color: 'inherit' }}>
+      <Typography variant="subtitle2" component="p" noWrap sx={{ color: 'inherit', fontWeight: 650 }}>
         {appointment.patientName || 'Patient'}
         {isNext && (
-          <Box component="span" sx={{ ml: 1, color: 'primary.main', fontWeight: 700 }}>
+          <Box component="span" sx={{ ml: 1, color: 'primary.main', fontWeight: 700, fontSize: '0.8125rem' }}>
             Next
           </Box>
         )}
@@ -124,18 +135,20 @@ const NowLine: React.FC = () => (
     component="li"
     sx={{
       display: 'grid',
-      gridTemplateColumns: { xs: '72px 1fr', sm: '88px 1fr' },
+      gridTemplateColumns: { xs: '76px 1fr', sm: '92px 1fr' },
       columnGap: 2,
       alignItems: 'center',
       px: { xs: 2, sm: 2.5 },
-      height: 20,
+      height: 24,
+      bgcolor: 'var(--dss-surface-subtle, transparent)',
     }}
   >
     <Typography
       variant="caption"
       sx={{
         justifySelf: 'start',
-        px: 0.75,
+        px: 0.85,
+        py: 0.15,
         borderRadius: 1,
         bgcolor: 'secondary.main',
         color: 'secondary.contrastText',
@@ -156,12 +169,22 @@ const Panel: React.FC<{ title: string; meta?: string; children: React.ReactNode 
     component="section"
     sx={{ bgcolor: 'background.paper', border: 1, borderColor: 'divider', borderRadius: 1.5, overflow: 'hidden' }}
   >
-    <Box sx={{ px: { xs: 2, sm: 2.5 }, py: 2, display: 'flex', alignItems: 'baseline', gap: 1.5 }}>
-      <Typography variant="h6" component="h2">
+    <Box
+      sx={{
+        px: { xs: 2, sm: 2.5 },
+        py: 2,
+        display: 'flex',
+        alignItems: 'baseline',
+        justifyContent: 'space-between',
+        flexWrap: 'wrap',
+        gap: 1.5,
+      }}
+    >
+      <Typography variant="h6" component="h2" sx={{ fontWeight: 650 }}>
         {title}
       </Typography>
       {meta && (
-        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+        <Typography variant="body2" sx={{ color: 'text.secondary', fontVariantNumeric: 'tabular-nums' }}>
           {meta}
         </Typography>
       )}
@@ -171,11 +194,11 @@ const Panel: React.FC<{ title: string; meta?: string; children: React.ReactNode 
 );
 
 const Empty: React.FC<{ title: string; text: string }> = ({ title, text }) => (
-  <Box sx={{ px: { xs: 2, sm: 2.5 }, py: 4, borderTop: 1, borderColor: 'divider' }}>
-    <Typography variant="subtitle1" component="p">
+  <Box sx={{ px: { xs: 2, sm: 2.5 }, py: 4.5, borderTop: 1, borderColor: 'divider' }}>
+    <Typography variant="subtitle1" component="p" sx={{ fontWeight: 650 }}>
       {title}
     </Typography>
-    <Typography variant="body2" sx={{ mt: 0.5, color: 'text.secondary', maxWidth: '52ch' }}>
+    <Typography variant="body2" sx={{ mt: 0.75, color: 'text.secondary', maxWidth: '52ch', lineHeight: 1.6 }}>
       {text}
     </Typography>
   </Box>
@@ -309,18 +332,23 @@ const OverviewPage: React.FC<OverviewPageProps> = ({ userRole = 'PATIENT' }) => 
           alignItems: 'flex-end',
           justifyContent: 'space-between',
           gap: 2,
-          mb: { xs: 3, md: 4 },
+          pb: 3,
+          mb: { xs: 3, md: 3.5 },
+          borderBottom: 1,
+          borderColor: 'divider',
         }}
       >
         <Box>
-          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+          <Typography variant="body2" sx={{ color: 'text.secondary', fontVariantNumeric: 'tabular-nums' }}>
             {now.format('dddd D MMMM')}
           </Typography>
-          <Typography variant="h4" component="h1" sx={{ mt: 0.5 }}>
+          <Typography variant="h4" component="h1" sx={{ mt: 0.5, fontWeight: 700, letterSpacing: '-0.015em' }}>
             {greeting(userRole, currentUser?.firstName, currentUser?.lastName)}
           </Typography>
           {clinicName && userRole !== 'PATIENT' && (
-            <Typography sx={{ mt: 0.5, color: 'text.secondary' }}>{clinicName}</Typography>
+            <Typography variant="body2" sx={{ mt: 0.5, color: 'text.secondary', fontWeight: 500 }}>
+              {clinicName}
+            </Typography>
           )}
         </Box>
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
@@ -419,15 +447,25 @@ const StaffToday: React.FC<{
         }}
       >
         {stats.map((stat) => (
-          <Box key={stat.label} sx={{ bgcolor: 'background.paper', px: { xs: 2, sm: 2.5 }, py: 2 }}>
-            <Typography component="dt" variant="body2" sx={{ color: 'text.secondary' }}>
+          <Box
+            key={stat.label}
+            sx={(theme) => ({
+              bgcolor: stat.attention
+                ? alpha(theme.palette.secondary.main, theme.palette.mode === 'light' ? 0.05 : 0.12)
+                : 'background.paper',
+              boxShadow: stat.attention ? `inset 0 2px 0 ${theme.palette.secondary.main}` : 'none',
+              px: { xs: 2, sm: 2.5 },
+              py: 2.25,
+            })}
+          >
+            <Typography component="dt" variant="body2" sx={{ color: 'text.secondary', fontWeight: 500 }}>
               {stat.label}
             </Typography>
             <Typography
               component="dd"
               sx={{
                 m: 0,
-                mt: 0.5,
+                mt: 0.75,
                 fontSize: '1.625rem',
                 fontWeight: 700,
                 lineHeight: 1.2,
@@ -437,7 +475,11 @@ const StaffToday: React.FC<{
             >
               {stat.value}
               {stat.detail && (
-                <Typography component="span" variant="body2" sx={{ display: 'block', color: 'text.secondary', fontWeight: 500 }}>
+                <Typography
+                  component="span"
+                  variant="body2"
+                  sx={{ display: 'block', mt: 0.25, color: 'text.secondary', fontWeight: 500 }}
+                >
                   {stat.detail}
                 </Typography>
               )}
@@ -548,17 +590,21 @@ const PatientUpcoming: React.FC<{
               <Box
                 component="li"
                 key={appointment.id ?? index}
-                sx={{
+                sx={(theme) => ({
                   display: 'grid',
                   gridTemplateColumns: { xs: '88px 1fr', sm: '104px 1fr auto' },
                   columnGap: 2,
                   rowGap: 0.75,
                   alignItems: 'center',
                   px: { xs: 2, sm: 2.5 },
-                  py: 1.75,
+                  py: 1.85,
                   borderTop: 1,
                   borderColor: 'divider',
-                }}
+                  transition: `background-color 160ms ${EASE_OUT}`,
+                  '&:hover': {
+                    bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === 'light' ? 0.03 : 0.06),
+                  },
+                })}
               >
                 <Box sx={{ fontVariantNumeric: 'tabular-nums' }}>
                   <Typography variant="subtitle2" component="p">

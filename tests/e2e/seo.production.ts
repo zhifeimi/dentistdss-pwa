@@ -6,12 +6,12 @@ import { expect, test } from '@playwright/test';
  * production build (tests/playwright.production-offline.config.ts).
  */
 const pages = [
-  { path: '/', h1: 'Find a dentist and book a time that suits you', indexable: true },
-  { path: '/find-a-clinic', h1: 'Find a clinic', indexable: true },
-  { path: '/learn', h1: 'Learn about oral health', indexable: true },
+  { path: '/', h1: 'Dental care, booked with clarity.', indexable: true },
+  { path: '/find-a-clinic', h1: 'Find a dental clinic', indexable: true },
+  { path: '/learn', h1: 'Oral health guides', indexable: true },
   { path: '/learn/gum-disease', h1: 'Understanding Gum Disease: Early Signs and Prevention', indexable: true },
-  { path: '/for-clinics', h1: 'Dental practice software for your whole front desk', indexable: true },
-  { path: '/for-clinics/online-booking', h1: 'Online booking for dental clinics', indexable: true },
+  { path: '/for-clinics', h1: 'Calm practice software for your whole clinic', indexable: true },
+  { path: '/for-clinics/online-booking', h1: 'Online booking built around your schedule', indexable: true },
   { path: '/privacy', h1: 'DentistDSS Privacy Policy', indexable: true },
   { path: '/login', h1: 'Log in', indexable: false },
 ] as const;
@@ -59,7 +59,7 @@ test('Find a clinic waits to load Google Maps until the map is near the screen',
   const height = 240;
   await page.setViewportSize({ width: 390, height });
   await page.goto('/find-a-clinic');
-  await expect(page.getByRole('heading', { level: 1, name: 'Find a clinic' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Find a dental clinic' })).toBeVisible();
   const placeholder = page.getByTestId('map-placeholder');
   expect(await placeholder.evaluate((element) => element.getBoundingClientRect().top)).toBeGreaterThan(height + 200);
   await page.waitForLoadState('networkidle');
@@ -155,8 +155,8 @@ test('the app keeps one set of head tags and updates them on navigation', async 
   await expect(page.locator('[data-seo]')).toHaveCount(0);
 
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Learn' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Learn about oral health' })).toBeVisible();
-  await expect(page).toHaveTitle('Dental Health Guides & Oral Care Tips | DentistDSS');
+  await expect(page.getByRole('heading', { level: 1, name: 'Oral health guides' })).toBeVisible();
+  await expect(page).toHaveTitle('Dental Health Guides & Oral Care Advice | DentistDSS');
   await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${SITE}/learn`);
   await expect(page.locator('meta[name="description"]')).toHaveCount(1);

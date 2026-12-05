@@ -1,5 +1,5 @@
-import React, { useState, useCallback } from 'react';
-import { Box, Container, Link, Typography, useTheme, useMediaQuery } from '@mui/material';
+import React, { useCallback, useState } from 'react';
+import { Box, Container, Link, Typography, useMediaQuery, useTheme } from '@mui/material';
 import { Link as RouterLink, useSearchParams } from 'react-router';
 
 import SearchSection from '../../../components/FindAClinic/SearchSection';
@@ -20,9 +20,8 @@ interface ClinicWithCoords extends ClinicSearchResult {
 }
 
 /**
- * FindAClinic — clinic search: results list first (what patients read),
- * map beside it on wide screens and below it on phones.
- * `?q=` (from the home page search) pre-fills and runs the search.
+ * FindAClinic: clinic search opening directly into the search dock, results
+ * list, and sticky map workspace. `?q=` pre-fills and runs the search.
  */
 const FindAClinic: React.FC = React.memo(() => {
   const theme = useTheme();
@@ -60,14 +59,32 @@ const FindAClinic: React.FC = React.memo(() => {
   }, []);
 
   return (
-    <Container component="main" maxWidth="lg" sx={{ py: { xs: 3, md: 5 }, px: { xs: 2, sm: 3, md: 4 } }}>
-      <Typography variant="h2" component="h1">
-        Find a clinic
-      </Typography>
-      <Typography sx={{ mt: 1, mb: 3, color: 'text.secondary', maxWidth: '60ch' }}>
-        Search by suburb, clinic name or treatment. Choose a clinic to see it on the map and book a
-        visit. Or <Link component={RouterLink} to="/dentists">browse dentists by state and suburb</Link>.
-      </Typography>
+    <Container
+      component="main"
+      maxWidth="lg"
+      sx={{ py: { xs: 4, md: 6 }, px: { xs: 2, sm: 3, md: 4 } }}
+    >
+      <Box sx={{ mb: { xs: 3, md: 4 } }}>
+        <Typography variant="h2" component="h1">
+          Find a dental clinic
+        </Typography>
+        <Typography
+          sx={{
+            mt: 1.5,
+            fontSize: '1rem',
+            lineHeight: 1.65,
+            color: 'text.secondary',
+            maxWidth: '62ch',
+          }}
+        >
+          Search by suburb, practice name, or treatment to compare locations on the map and request
+          an appointment. Or{' '}
+          <Link component={RouterLink} to="/dentists">
+            browse clinics by state and suburb
+          </Link>
+          .
+        </Typography>
+      </Box>
 
       <SearchSection
         searchKeywords={searchKeywords}
@@ -80,8 +97,8 @@ const FindAClinic: React.FC = React.memo(() => {
       <Box
         sx={{
           display: 'grid',
-          gridTemplateColumns: { xs: '1fr', md: 'minmax(340px, 5fr) 7fr' },
-          gap: 3,
+          gridTemplateColumns: { xs: '1fr', md: 'minmax(360px, 5fr) 7fr' },
+          gap: { xs: 3, md: 3.5 },
           alignItems: 'start',
         }}
       >
