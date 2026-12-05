@@ -29,7 +29,7 @@
     "npm:react-big-calendar@^1.20.0": "1.20.0_react@19.3.1_react-dom@19.3.1__react@19.3.1",
     "npm:react-dom@^19.3.1": "19.3.1_react@19.3.1",
     "npm:react-markdown@^10.1.0": "10.1.0_@types+react@19.3.0_react@19.3.1",
-    "npm:react-router@^8.3.0": "8.4.0_react@19.3.1_react-dom@19.3.1__react@19.3.1",
+    "npm:react-router@^8.5.3": "8.5.3_@types+react@19.3.0_@types+react-dom@19.3.0__@types+react@19.3.0_react@19.3.1_react-dom@19.3.1__react@19.3.1",
     "npm:react@^19.3.1": "19.3.1",
     "npm:sass@^1.101.0": "1.105.2",
     "npm:vite@^8.1.5": "8.3.4_sass@1.105.2",
@@ -1992,15 +1992,19 @@
         "warning"
       ]
     },
-    "react-router@8.4.0_react@19.3.1_react-dom@19.3.1__react@19.3.1": {
-      "integrity": "sha512-JtydAkBvU9UTEe5qNC+POhu+ZBNM7rlKY2IegwXc7Idj7xfRG16x5RZrw3mju+XlqBxfvb2ky9P3jUp9WyWC1g==",
+    "react-router@8.5.3_@types+react@19.3.0_@types+react-dom@19.3.0__@types+react@19.3.0_react@19.3.1_react-dom@19.3.1__react@19.3.1": {
+      "integrity": "sha512-oPYDMFH4CFeJ8n2dKvKHPAByYQhEikuvUf6OruNMuxgrq2hvZn7jz0cO/IdFW//EH1a/Vcwi84v405B2Q/gxTw==",
       "dependencies": [
         "@remix-run/route-pattern",
+        "@types/react",
+        "@types/react-dom",
         "cookie-es",
         "react",
         "react-dom"
       ],
       "optionalPeers": [
+        "@types/react",
+        "@types/react-dom",
         "react-dom"
       ]
     },
@@ -2400,7 +2404,7 @@
         "npm:react-big-calendar@^1.20.0",
         "npm:react-dom@^19.3.1",
         "npm:react-markdown@^10.1.0",
-        "npm:react-router@^8.3.0",
+        "npm:react-router@^8.5.3",
         "npm:react@^19.3.1",
         "npm:sass@^1.101.0",
         "npm:vite@^8.1.5",
