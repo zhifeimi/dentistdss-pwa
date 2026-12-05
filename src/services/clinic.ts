@@ -11,31 +11,6 @@ import {
   UpdateClinicRequest,
 } from '../types';
 
-const isSignedClinicalNote = (note: any): boolean =>
-  note?.isDraft !== true && Boolean(note?.signedAt);
-
-const parseNoteTimestamp = (value?: string | null): number => {
-  if (!value) {
-    return Number.NEGATIVE_INFINITY;
-  }
-  const parsed = Date.parse(value);
-  return Number.isNaN(parsed) ? Number.NEGATIVE_INFINITY : parsed;
-};
-
-const pickLatestClinicalNote = (
-  current: any,
-  candidate: any,
-  getTimestamp: (note: any) => string | null | undefined,
-): any => {
-  if (!current) {
-    return candidate;
-  }
-  return parseNoteTimestamp(getTimestamp(candidate)) >
-      parseNoteTimestamp(getTimestamp(current))
-    ? candidate
-    : current;
-};
-
 const clinicAPI = {
   async getClinics(): Promise<Clinic[]> {
     return api.get('/api/clinic/list/all');
@@ -131,7 +106,6 @@ const clinicAPI = {
   /**
    * Delete an availability slot
    * @param id - Availability slot ID
-   * @returns Success response
    */
   async deleteAvailabilitySlot(id: number): Promise<void> {
     return api.delete(`/api/appointment/availability/${id}`);
@@ -183,47 +157,56 @@ const clinicAPI = {
   // Clinical Notes API Methods
 
   /**
-   * Get patient records for a specific dentist
+   * One row per patient, built from the dentist's clinical notes.
+   *
+   * A signed note beats a draft; then the latest visit wins. A note's visit
+   * date is the createdAt of the original note it amends (amendments are new
+   * rows linked by parentNoteId), so a late amendment or late signature never
+   * moves "last visit". Within one visit the newest version supplies the row.
    * @param dentistId - The dentist's user ID
-   * @returns Array of patient record objects
    */
   async getDentistPatientRecords(dentistId: number): Promise<any[]> {
-    const notes = ((await api.get(`/api/clinical-records/note/dentist/${dentistId}`)) as any[]) ?? [];
-    const byPatient = new Map<string, { latestSigned: any; latestNote: any }>();
+    const notes = (((await api.get(`/api/clinical-records/note/dentist/${dentistId}`)) as any[]) ?? [])
+      .filter(Boolean);
+    const byId = new Map(notes.map((note) => [note.id, note]));
+    const toMillis = (value?: string | null) => {
+      const parsed = Date.parse(value ?? '');
+      return Number.isNaN(parsed) ? Number.NEGATIVE_INFINITY : parsed;
+    };
+    const visitAt = (note: any): string | undefined => {
+      let root = note;
+      // Bounded walk up the amendment chain, in case of malformed parent links.
+      for (let i = 0; i < notes.length && byId.has(root.parentNoteId); i++) {
+        root = byId.get(root.parentNoteId);
+      }
+      return root.createdAt;
+    };
+    const rank = (note: any) => [
+      note.isDraft !== true && note.signedAt ? 1 : 0,
+      toMillis(visitAt(note)),
+      toMillis(note.createdAt),
+    ];
+    const isNewer = (a: any, b: any) => {
+      const [ra, rb] = [rank(a), rank(b)];
+      const i = ra.findIndex((value, index) => value !== rb[index]);
+      return i !== -1 && ra[i] > rb[i];
+    };
 
+    const latest = new Map<string, any>();
     notes.forEach((note, index) => {
-      if (!note) {
-        return;
-      }
       const key = note.patientId != null ? `patient:${note.patientId}` : `note:${note.id ?? index}`;
-      const entry = byPatient.get(key) ?? { latestSigned: null, latestNote: null };
-      if (isSignedClinicalNote(note)) {
-        entry.latestSigned = pickLatestClinicalNote(
-          entry.latestSigned,
-          note,
-          (item) => item.signedAt ?? item.createdAt,
-        );
+      const current = latest.get(key);
+      if (!current || isNewer(note, current)) {
+        latest.set(key, note);
       }
-      entry.latestNote = pickLatestClinicalNote(
-        entry.latestNote,
-        note,
-        (item) => (item.isDraft === true ? item.createdAt : (item.signedAt ?? item.createdAt)),
-      );
-      byPatient.set(key, entry);
     });
 
-    return Array.from(byPatient.values()).map(({ latestSigned, latestNote }) => {
-      const chosen = latestSigned ?? latestNote;
-      const lastVisitSource = latestSigned
-        ? (latestSigned.signedAt ?? latestSigned.createdAt)
-        : latestNote?.createdAt;
-      return {
-        id: chosen.id,
-        patientName: chosen.patientName,
-        lastVisit: lastVisitSource?.slice(0, 10),
-        treatment: chosen.treatmentPerformed ?? chosen.diagnosis,
-      };
-    });
+    return Array.from(latest.values()).map((note) => ({
+      id: note.patientId ?? note.id,
+      patientName: note.patientName,
+      lastVisit: visitAt(note)?.slice(0, 10),
+      treatment: note.treatmentPerformed ?? note.diagnosis,
+    }));
   },
 
   /**
