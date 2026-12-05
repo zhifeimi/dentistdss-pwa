@@ -51,7 +51,7 @@ export const STATIC_PAGES: readonly PageSeo[] = [
     path: '/',
     title: 'Find a Dentist & Book Online in Australia | DentistDSS',
     description:
-      'Search dental clinics by suburb, name or treatment, see open times and book online without the phone queue. Not sure you need a visit? Ask Dentabot.',
+      'Compare Australian dental clinics by suburb, name, or treatment, see open times, and book online without the phone queue. Ask Dentabot any time.',
     index: true,
     jsonLd: [organizationJsonLd(), websiteJsonLd()],
   },
@@ -59,77 +59,77 @@ export const STATIC_PAGES: readonly PageSeo[] = [
     path: '/find-a-clinic',
     title: 'Dentists Near You – Compare & Book Online | DentistDSS',
     description:
-      'Find a dentist near you. Search clinics by suburb, name or treatment, compare them on a map and book a dental appointment online.',
+      'Find a dentist near you. Compare clinics by suburb, name, or treatment on an interactive map and book your dental visit online.',
     index: true,
     jsonLd: [breadcrumbJsonLd([home, { name: 'Find a clinic', path: '/find-a-clinic' }])],
   },
   {
     path: '/learn',
-    title: 'Dental Health Guides & Oral Care Tips | DentistDSS',
+    title: 'Dental Health Guides & Oral Care Advice | DentistDSS',
     description:
-      'Plain-language guides to gum disease, cavities, wisdom teeth, sensitive teeth, bad breath, implants and oral cancer, and when to see a dentist.',
+      'Plain-language dental guides covering gum disease, cavities, wisdom teeth, sensitive teeth, bad breath, implants, and when to see a dentist.',
     index: true,
     jsonLd: [breadcrumbJsonLd([home, { name: 'Learn', path: '/learn' }])],
   },
   {
     path: '/quiz',
-    title: 'Oral Health Quiz: Check Your Dental Habits | DentistDSS',
+    title: 'Oral Health Quiz: Check Your Daily Habits | DentistDSS',
     description:
-      'Answer 20 quick questions about brushing, flossing, diet and check-ups to see how your daily habits measure up, with tips to improve your oral health.',
+      'Answer 20 practical questions on brushing, flossing, diet, and check-ups to see how your daily oral care habits measure up, with clear next steps.',
     index: true,
     jsonLd: [breadcrumbJsonLd([home, { name: 'Oral health quiz', path: '/quiz' }])],
   },
   {
     path: '/book',
-    title: 'Dental Reading List: Recommended Books | DentistDSS',
+    title: 'Dental Reading List: Curated Reference Books | DentistDSS',
     description:
-      'Recommended dental books for students, hygienists and curious patients, from clinical dentistry handbooks to head and neck anatomy atlases.',
+      'Curated dental books for students, clinicians, and curious patients, spanning clinical dentistry handbooks and head and neck anatomy references.',
     index: true,
     jsonLd: [breadcrumbJsonLd([home, { name: 'Reading list', path: '/book' }])],
   },
   {
     path: '/privacy',
-    title: 'Privacy Policy: How We Handle Your Data | DentistDSS',
+    title: 'Privacy Policy: How We Protect Your Data | DentistDSS',
     description:
-      'How DentistDSS collects, uses, stores and protects personal and health information for patients, dentists and dental clinic staff.',
+      'How DentistDSS collects, uses, stores, and protects personal and health information for patients, dentists, receptionists, and clinic admins.',
     index: true,
   },
   {
     path: '/terms',
     title: 'Terms & Conditions of Use | DentistDSS',
     description:
-      'The terms that apply when you use DentistDSS to find a dental clinic, book appointments, chat with Dentabot or manage a dental practice.',
+      'The terms that apply when using DentistDSS to compare dental clinics, book appointments online, chat with Dentabot, or manage a dental practice.',
     index: true,
   },
   // Account and onboarding screens: useful to people, not to searchers.
   {
     path: '/login',
     title: 'Log In to Your Account | DentistDSS',
-    description: 'Log in to DentistDSS to manage your dental appointments, records and clinic schedule.',
+    description: 'Log in to DentistDSS to manage dental appointments, visit records, and your clinic schedule.',
     index: false,
   },
   {
     path: '/signup',
     title: 'Create Your Patient Account | DentistDSS',
-    description: 'Create a DentistDSS patient account to book dental visits, ask Dentabot and keep your records in one place.',
+    description: 'Create a DentistDSS patient account to book dental appointments, ask Dentabot, and keep your records in one place.',
     index: false,
   },
   {
     path: '/signup/clinic-staff',
     title: "Join Your Clinic's Team | DentistDSS",
-    description: 'Dentists and receptionists: create a staff account and ask your clinic admin to approve it.',
+    description: 'Dentists and receptionists can create a staff account and request approval from their clinic admin.',
     index: false,
   },
   {
     path: '/signup/clinic-admin',
     title: 'Register Your Dental Clinic | DentistDSS',
-    description: 'Register your dental clinic on DentistDSS to take online bookings and manage your front desk.',
+    description: 'Register your dental clinic on DentistDSS to take online bookings and organise your front desk.',
     index: false,
   },
   {
     path: '/verify-email-code',
     title: 'Enter Your Verification Code | DentistDSS',
-    description: 'Enter the code we emailed you to verify your DentistDSS account and finish signing up.',
+    description: 'Enter the verification code emailed to you to confirm your DentistDSS account and finish signing up.',
     index: false,
   },
   {
@@ -141,7 +141,7 @@ export const STATIC_PAGES: readonly PageSeo[] = [
   {
     path: '/pending-approval',
     title: 'Account Waiting for Approval | DentistDSS',
-    description: 'Your DentistDSS staff account is waiting for your clinic admin to approve it.',
+    description: 'Your DentistDSS staff or clinic account is waiting for approval before you can sign in.',
     index: false,
   },
 ];

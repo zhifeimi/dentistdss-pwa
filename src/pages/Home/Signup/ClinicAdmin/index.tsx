@@ -212,16 +212,16 @@ const ClinicAdmin: React.FC = () => {
       <AuthLayout
         wide
         title="Register your clinic"
-        subtitle="Set up your clinic on DentistDSS. We review each registration before the clinic goes live, then you can invite your team."
+        subtitle="Set up your clinic workspace on DentistDSS. Our team reviews every new clinic before it goes live, then you can approve your staff."
       >
           <Box component="form" onSubmit={handleSubmit} noValidate>
             <Grid container spacing={2}>
               {/* ---------- SECTION: ADMIN INFO ---------- */}
               <Grid size={{ xs: 12 }}>
-                <Typography variant="h6" component="h2" sx={{ mb: 1 }}>
+                <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 700, mb: 1 }}>
                   About you
                 </Typography>
-                <Divider sx={{mb: 2}}/>
+                <Divider sx={{ mb: 2 }} />
               </Grid>
               {/* User information */}
               <Grid size={{ xs: 12, md: 6 }}>
@@ -319,11 +319,11 @@ const ClinicAdmin: React.FC = () => {
               </Grid>
 
               {/* ---------- SECTION: CLINIC INFO ---------- */}
-              <Grid size={{ xs: 12 }} sx={{mt: 3}}>
-                <Typography variant="h6" component="h2" sx={{ mb: 1 }}>
+              <Grid size={{ xs: 12 }} sx={{ mt: 3 }}>
+                <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 700, mb: 1 }}>
                   About your clinic
                 </Typography>
-                <Divider sx={{mb: 2}}/>
+                <Divider sx={{ mb: 2 }} />
               </Grid>
               {/* Clinic information */}
               <Grid size={{ xs: 12, md: 6 }}>

@@ -10,13 +10,13 @@ interface UserActionsProps {
 export const UserActions: React.FC<UserActionsProps> = ({ isAuthenticated }) => {
   if (isAuthenticated) {
     return (
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0 }}>
         <Tooltip title="Messages">
           <IconButton
             aria-label="Messages"
             component={RouterLink}
             to="/messages"
-            sx={{ color: 'text.secondary' }}
+            sx={{ color: 'text.secondary', '&:hover': { color: 'text.primary' } }}
           >
             <MailIcon fontSize="small" />
           </IconButton>
@@ -29,8 +29,17 @@ export const UserActions: React.FC<UserActionsProps> = ({ isAuthenticated }) => 
   }
 
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-      <Button component={RouterLink} to="/login" sx={{ color: 'text.primary' }}>
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0 }}>
+      <Button
+        component={RouterLink}
+        to="/login"
+        sx={{
+          color: 'text.primary',
+          fontWeight: 600,
+          px: 1.5,
+          '&:hover': { bgcolor: 'action.hover' },
+        }}
+      >
         Log in
       </Button>
       <Button component={RouterLink} to="/signup" variant="contained">

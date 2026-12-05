@@ -1,13 +1,5 @@
 import React from 'react';
-import {
-  Card,
-  CardActionArea,
-  CardMedia,
-  CardContent,
-  Typography,
-  Button,
-  Box
-} from '@mui/material';
+import { Box, Button, Card, CardContent, CardMedia, Typography } from '@mui/material';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 
 interface Book {
@@ -23,100 +15,134 @@ interface BookCardProps {
 }
 
 const BookCard: React.FC<BookCardProps> = ({ book }) => {
-
   const { title, authors, description, imageUrl, amazonLink } = book;
 
   return (
-      <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-        <CardActionArea
+    <Card
+      sx={{
+        height: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        borderRadius: 2.5,
+        bgcolor: 'background.paper',
+        border: 1,
+        borderColor: 'divider',
+        overflow: 'hidden',
+        transition: 'border-color 180ms cubic-bezier(0.22, 1, 0.36, 1)',
+        '&:hover': {
+          borderColor: 'primary.main',
+        },
+      }}
+    >
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          py: 3,
+          px: 2.5,
+          borderBottom: 1,
+          borderColor: 'divider',
+          bgcolor: (theme) =>
+            `var(--dss-surface-subtle, ${theme.palette.mode === 'light' ? '#EFF4F2' : '#11211E'})`,
+        }}
+      >
+        <CardMedia
+          component="img"
+          // Fixed box (140×210) so covers loaded from Amazon do not shift the layout.
+          width={140}
+          height={210}
+          loading="lazy"
+          decoding="async"
+          sx={{
+            height: 210,
+            width: 140,
+            objectFit: 'contain',
+            borderRadius: '4px',
+            boxShadow: (theme) =>
+              theme.palette.mode === 'light'
+                ? '0 4px 14px rgba(11, 36, 32, 0.14)'
+                : '0 4px 14px rgba(0, 0, 0, 0.45)',
+          }}
+          image={imageUrl || 'https://via.placeholder.com/140x210.png?text=Book+Cover'}
+          alt={title}
+        />
+      </Box>
+
+      <CardContent
+        sx={{
+          flexGrow: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          textAlign: 'left',
+          p: 2.5,
+        }}
+      >
+        <Typography
+          component="h2"
+          sx={{
+            fontSize: '1rem',
+            fontWeight: 650,
+            lineHeight: 1.4,
+            color: 'text.primary',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            display: '-webkit-box',
+            WebkitLineClamp: 2,
+            WebkitBoxOrient: 'vertical',
+          }}
+        >
+          {title}
+        </Typography>
+
+        <Typography
+          variant="body2"
+          sx={{
+            mt: 0.75,
+            color: 'text.secondary',
+            lineHeight: 1.45,
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            display: '-webkit-box',
+            WebkitLineClamp: 2,
+            WebkitBoxOrient: 'vertical',
+          }}
+        >
+          {authors}
+        </Typography>
+
+        <Typography
+          variant="body2"
+          sx={{
+            mt: 1.25,
+            color: 'text.secondary',
+            lineHeight: 1.55,
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            display: '-webkit-box',
+            WebkitLineClamp: 3,
+            WebkitBoxOrient: 'vertical',
+            flexGrow: 1,
+          }}
+        >
+          {description}
+        </Typography>
+
+        <Box sx={{ mt: 2.25, pt: 1.75, borderTop: 1, borderColor: 'divider' }}>
+          <Button
+            size="small"
+            variant="text"
             href={amazonLink}
             target="_blank"
             rel="nofollow noopener noreferrer"
-            aria-label={`${title} on Amazon`}
-            sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 2, bgcolor: 'action.hover' }}
-        >
-          <CardMedia
-              component="img"
-              // Fixed box (150×220) so covers loaded from Amazon don't shift the layout.
-              width={150}
-              height={220}
-              loading="lazy"
-              decoding="async"
-              sx={{
-                height: 220,
-                width: 150,
-                objectFit: 'contain', // Or 'cover' if you prefer
-                borderRadius: '4px'
-              }}
-              image={imageUrl || 'https://via.placeholder.com/150x220.png?text=Book+Cover'}
-              alt={title}
-          />
-        </CardActionArea>
-        <CardContent sx={{flexGrow: 1, textAlign: 'center'}}>
-          <Typography
-              gutterBottom
-              variant="h6"
-              component="div"
-              sx={{
-                fontSize: '1.0625rem',
-                minHeight: '3.2em', // Approx 2 lines with some buffer
-                lineHeight: '1.4em',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                display: '-webkit-box',
-                WebkitLineClamp: 2,
-                WebkitBoxOrient: 'vertical',
-              }}
-          >
-            {title}
-          </Typography>
-          <Typography
-              variant="body2"
-              color="text.secondary"
-              sx={{
-                minHeight: '2.8em', // Approx 2 lines
-                lineHeight: '1.4em',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                display: '-webkit-box',
-                WebkitLineClamp: 2,
-                WebkitBoxOrient: 'vertical',
-                mb: 1
-              }}
-          >
-            By: {authors}
-          </Typography>
-          <Typography
-              variant="caption"
-              color="text.secondary"
-              sx={{
-                minHeight: '4em', // Approx 3 lines
-                lineHeight: '1.33em',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                display: '-webkit-box',
-                WebkitLineClamp: 3,
-                WebkitBoxOrient: 'vertical',
-                mb: 2
-              }}
-          >
-            {description}
-          </Typography>
-        </CardContent>
-        <Box sx={{ px: 2, pb: 2, textAlign: 'center' }}>
-          <Button
-              size="small"
-              variant="outlined"
-              href={amazonLink}
-              target="_blank"
-              rel="nofollow noopener noreferrer"
-              endIcon={<OpenInNewIcon/>}
-
+            endIcon={<OpenInNewIcon sx={{ fontSize: 16 }} />}
+            sx={{ px: 0, minHeight: 32, justifyContent: 'flex-start' }}
           >
             View on Amazon
           </Button>
         </Box>
-      </Card>
+      </CardContent>
+    </Card>
   );
 };
 

@@ -1,23 +1,22 @@
-import React, { useRef, useEffect, memo } from 'react';
+import React, { memo, useEffect, useRef } from 'react';
 import {
+  Alert,
   alpha,
   Box,
-  Typography,
+  Button,
+  CircularProgress,
+  IconButton,
   Paper,
   TextField,
-  Button,
+  Typography,
   useTheme,
-  Alert,
-  IconButton,
-  CircularProgress,
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import SendIcon from '@mui/icons-material/Send';
 import type { ChatMessage, ChatState } from '../../../hooks/useChatState';
 
-/**
- * Chat Dialog Props Interface
- */
+const MOTION_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
 interface ChatDialogProps {
   readonly isOpen: boolean;
   readonly messages: readonly ChatMessage[];
@@ -29,12 +28,9 @@ interface ChatDialogProps {
   readonly onClearError: () => void;
 }
 
-/**
- * Message Item Component
- * Memoized for performance optimization
- */
-const MessageItem = memo<{ message: ChatMessage; isDarkMode: boolean }>(({ message, isDarkMode }) => {
+const MessageItem = memo<{ message: ChatMessage }>(({ message }) => {
   const theme = useTheme();
+  const isUser = message.sender === 'user';
 
   const getMessageStyles = () => {
     if (message.error) {
@@ -45,37 +41,40 @@ const MessageItem = memo<{ message: ChatMessage; isDarkMode: boolean }>(({ messa
       };
     }
 
-    if (message.sender === 'user') {
+    if (isUser) {
       return {
         bgcolor: theme.palette.primary.main,
         color: theme.palette.primary.contrastText,
+        border: '1px solid transparent',
       };
     }
 
     return {
-      bgcolor: alpha(theme.palette.text.primary, isDarkMode ? 0.08 : 0.05),
+      bgcolor: theme.palette.background.paper,
       color: theme.palette.text.primary,
+      border: `1px solid ${theme.palette.divider}`,
     };
   };
 
   return (
     <Box
       sx={{
-        p: 1.5,
-        borderRadius: 2,
-        maxWidth: '80%',
-        alignSelf: message.sender === 'user' ? 'flex-end' : 'flex-start',
+        px: 1.75,
+        py: 1.25,
+        borderRadius: isUser ? '14px 14px 4px 14px' : '14px 14px 14px 4px',
+        maxWidth: '84%',
+        alignSelf: isUser ? 'flex-end' : 'flex-start',
         ...getMessageStyles(),
         position: 'relative',
       }}
     >
-      <Typography variant="body2" sx={{ color: 'inherit' }}>
+      <Typography variant="body2" sx={{ color: 'inherit', lineHeight: 1.55, whiteSpace: 'pre-wrap' }}>
         {message.text || (message.isStreaming ? 'Thinking…' : '')}
       </Typography>
-      
+
       {message.isStreaming && (
-        <Box sx={{ display: 'flex', alignItems: 'center', mt: 0.5 }}>
-          <CircularProgress size={12} sx={{ mr: 1 }} />
+        <Box sx={{ display: 'flex', alignItems: 'center', mt: 0.75, gap: 1 }}>
+          <CircularProgress size={12} color="inherit" />
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>
             Typing…
           </Typography>
@@ -87,34 +86,37 @@ const MessageItem = memo<{ message: ChatMessage; isDarkMode: boolean }>(({ messa
 
 MessageItem.displayName = 'MessageItem';
 
-/**
- * Welcome Message Component
- */
 const WelcomeMessage = memo(() => (
-  <Typography
-    variant="body2"
+  <Box
     sx={{
+      my: 'auto',
+      px: 2,
+      py: 3,
       textAlign: 'center',
-      mt: 10,
-      color: 'text.secondary',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      gap: 1,
     }}
   >
-    Hi there! How can I help you today?
-  </Typography>
+    <Typography variant="body2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+      Hi there! How can I help you today?
+    </Typography>
+    <Typography variant="caption" sx={{ color: 'text.secondary', maxWidth: '30ch', lineHeight: 1.5 }}>
+      Ask about symptoms, routine care, or how to book with a clinic. General guidance only, not a
+      clinical diagnosis.
+    </Typography>
+  </Box>
 ));
 
 WelcomeMessage.displayName = 'WelcomeMessage';
 
-/**
- * Chat Input Form Component
- */
 const ChatInputForm = memo<{
   inputValue: string;
   isLoading: boolean;
-  isDarkMode: boolean;
   onInputChange: (value: string) => void;
   onSubmit: (message: string) => void;
-}>(({ inputValue, isLoading, isDarkMode, onInputChange, onSubmit }) => {
+}>(({ inputValue, isLoading, onInputChange, onSubmit }) => {
   const theme = useTheme();
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -127,7 +129,7 @@ const ChatInputForm = memo<{
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
-      handleSubmit(e as any);
+      handleSubmit(e as unknown as React.FormEvent);
     }
   };
 
@@ -136,35 +138,43 @@ const ChatInputForm = memo<{
       component="form"
       onSubmit={handleSubmit}
       sx={{
-        p: 1,
+        p: 1.25,
         display: 'flex',
+        alignItems: 'center',
         borderTop: `1px solid ${theme.palette.divider}`,
+        bgcolor: 'background.paper',
         gap: 1,
       }}
     >
       <TextField
         fullWidth
         size="small"
-        placeholder={isLoading ? "Processing…" : "Type your message…"}
+        placeholder={isLoading ? 'Processing…' : 'Type your message…'}
         variant="outlined"
         value={inputValue}
         onChange={(e) => onInputChange(e.target.value)}
         disabled={isLoading}
         onKeyDown={handleKeyDown}
+        sx={{
+          '& .MuiOutlinedInput-root': {
+            borderRadius: 2,
+          },
+        }}
       />
       <Button
         type="submit"
         variant="contained"
         color="primary"
         disabled={isLoading || !inputValue.trim()}
-        sx={{ minWidth: 'auto', px: 2 }}
+        sx={{
+          minWidth: 42,
+          minHeight: 40,
+          px: 1.5,
+          transition: `background-color 180ms ${MOTION_EASE}, color 180ms ${MOTION_EASE}`,
+        }}
         aria-label="send message"
       >
-        {isLoading ? (
-          <CircularProgress size={20} color="inherit" />
-        ) : (
-          <SendIcon fontSize="small" />
-        )}
+        {isLoading ? <CircularProgress size={18} color="inherit" /> : <SendIcon fontSize="small" />}
       </Button>
     </Box>
   );
@@ -172,16 +182,6 @@ const ChatInputForm = memo<{
 
 ChatInputForm.displayName = 'ChatInputForm';
 
-/**
- * Chat Dialog Component
- * 
- * Follows SOLID principles:
- * - Single Responsibility: Only handles chat dialog UI
- * - Open/Closed: Extensible through props interface
- * - Liskov Substitution: Can be replaced with different dialog implementations
- * - Interface Segregation: Focused interface for dialog operations
- * - Dependency Inversion: Depends on abstractions through props
- */
 const ChatDialog: React.FC<ChatDialogProps> = ({
   isOpen,
   messages,
@@ -193,10 +193,8 @@ const ChatDialog: React.FC<ChatDialogProps> = ({
   onClearError,
 }) => {
   const theme = useTheme();
-  const isDarkMode = theme.palette.mode === 'dark';
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Auto-scroll to bottom when new messages arrive
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
@@ -212,16 +210,16 @@ const ChatDialog: React.FC<ChatDialogProps> = ({
       aria-label="Dentabot"
       sx={{
         position: 'absolute',
-        bottom: { xs: 60, sm: 70 },
+        bottom: { xs: 62, sm: 70 },
         right: 0,
-        width: { xs: 280, sm: 300, md: 320 },
-        height: { xs: 350, sm: 400 },
+        width: { xs: 'min(320px, calc(100vw - 32px))', sm: 348, md: 364 },
+        height: { xs: 380, sm: 440 },
         display: 'flex',
         flexDirection: 'column',
         overflow: 'hidden',
-        border: 1,
-        borderColor: 'divider',
-        borderRadius: 2,
+        border: `1px solid ${theme.palette.divider}`,
+        borderRadius: 3,
+        bgcolor: 'background.paper',
       }}
     >
       {/* Header */}
@@ -229,19 +227,35 @@ const ChatDialog: React.FC<ChatDialogProps> = ({
         sx={{
           bgcolor: 'primary.main',
           color: 'primary.contrastText',
-          p: 2,
+          px: 2,
+          py: 1.75,
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
+          gap: 1,
         }}
       >
-        <Typography variant="subtitle1" sx={{ fontWeight: 'medium' }}>
-          Dentabot
-        </Typography>
+        <Box>
+          <Typography variant="subtitle1" sx={{ fontWeight: 650, lineHeight: 1.25 }}>
+            Dentabot
+          </Typography>
+          <Typography
+            variant="caption"
+            sx={{ color: alpha(theme.palette.primary.contrastText, 0.84), display: 'block' }}
+          >
+            Dental guidance assistant
+          </Typography>
+        </Box>
         <IconButton
           size="small"
           onClick={onClose}
-          sx={{ color: 'primary.contrastText' }}
+          sx={{
+            color: 'primary.contrastText',
+            transition: `background-color 180ms ${MOTION_EASE}`,
+            '&:hover': {
+              bgcolor: alpha(theme.palette.primary.contrastText, 0.14),
+            },
+          }}
           aria-label="close chat"
         >
           <CloseIcon fontSize="small" />
@@ -250,10 +264,10 @@ const ChatDialog: React.FC<ChatDialogProps> = ({
 
       {/* Error Alert */}
       {chatState.hasError && chatState.error && (
-        <Alert 
-          severity="error" 
+        <Alert
+          severity="error"
           onClose={onClearError}
-          sx={{ m: 1, fontSize: '0.875rem' }}
+          sx={{ mx: 1.5, mt: 1.5, mb: 0, fontSize: '0.875rem' }}
         >
           {chatState.error}
         </Alert>
@@ -267,20 +281,19 @@ const ChatDialog: React.FC<ChatDialogProps> = ({
           overflowY: 'auto',
           display: 'flex',
           flexDirection: 'column',
-          gap: 1,
-          bgcolor: 'background.paper',
+          gap: 1.25,
+          bgcolor:
+            theme.palette.mode === 'dark'
+              ? 'var(--dss-surface-subtle, #11211E)'
+              : 'var(--dss-surface-subtle, #EFF4F2)',
         }}
       >
         {messages.map((message) => (
-          <MessageItem 
-            key={message.id} 
-            message={message} 
-            isDarkMode={isDarkMode} 
-          />
+          <MessageItem key={message.id} message={message} />
         ))}
-        
+
         {messages.length === 0 && !chatState.isLoading && <WelcomeMessage />}
-        
+
         <div ref={messagesEndRef} />
       </Box>
 
@@ -288,7 +301,6 @@ const ChatDialog: React.FC<ChatDialogProps> = ({
       <ChatInputForm
         inputValue={inputValue}
         isLoading={chatState.isLoading}
-        isDarkMode={isDarkMode}
         onInputChange={onInputChange}
         onSubmit={onSubmit}
       />
