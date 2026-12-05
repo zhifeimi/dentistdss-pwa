@@ -145,6 +145,114 @@ describe('clinic schedule and patient API routes', () => {
     ]);
   });
 
+  it('dentist patient records keep one row per patient with the latest note date', async () => {
+    mocks.get.mockResolvedValueOnce([
+      {
+        id: 501,
+        patientId: 12,
+        patientName: 'Alice Ng',
+        diagnosis: 'Caries',
+        treatmentPerformed: 'Scale and clean',
+        isDraft: false,
+        createdAt: '2026-08-05T09:00:00Z',
+        signedAt: '2026-08-05T10:00:00Z',
+      },
+      {
+        id: 503,
+        patientId: 12,
+        patientName: 'Alice Ng',
+        diagnosis: 'Fracture',
+        treatmentPerformed: 'Composite filling',
+        isDraft: false,
+        createdAt: '2026-08-01T09:00:00Z',
+        signedAt: '2026-08-12T16:00:00Z',
+      },
+      {
+        id: 504,
+        patientId: 13,
+        patientName: 'Bob Lee',
+        diagnosis: 'Sensitivity',
+        treatmentPerformed: null,
+        isDraft: true,
+        createdAt: '2026-08-01T11:00:00Z',
+        signedAt: null,
+      },
+      {
+        id: 505,
+        patientId: 13,
+        patientName: 'Bob Lee',
+        diagnosis: 'Gingivitis',
+        treatmentPerformed: null,
+        isDraft: true,
+        createdAt: '2026-08-07T11:00:00Z',
+        signedAt: null,
+      },
+    ]);
+
+    const records = await clinicAPI.getDentistPatientRecords(84);
+
+    expect(records).toEqual([
+      {
+        id: 503,
+        patientName: 'Alice Ng',
+        lastVisit: '2026-08-12',
+        treatment: 'Composite filling',
+      },
+      {
+        id: 505,
+        patientName: 'Bob Lee',
+        lastVisit: '2026-08-07',
+        treatment: 'Gingivitis',
+      },
+    ]);
+  });
+
+  it('dentist patient records ignore newer drafts when computing lastVisit', async () => {
+    mocks.get.mockResolvedValueOnce([
+      {
+        id: 504,
+        patientId: 12,
+        patientName: 'Alice Ng',
+        diagnosis: 'Follow-up check',
+        treatmentPerformed: 'Pending crown review',
+        isDraft: true,
+        createdAt: '2026-08-20T09:00:00Z',
+        signedAt: null,
+      },
+      {
+        id: 506,
+        patientId: 12,
+        patientName: 'Alice Ng',
+        diagnosis: 'Follow-up check',
+        treatmentPerformed: 'Marked draft even with signedAt',
+        isDraft: true,
+        createdAt: '2026-08-21T09:00:00Z',
+        signedAt: '2026-08-21T10:00:00Z',
+      },
+      {
+        id: 501,
+        patientId: 12,
+        patientName: 'Alice Ng',
+        diagnosis: 'Caries',
+        treatmentPerformed: 'Composite filling',
+        isDraft: false,
+        createdAt: '2026-08-01T09:00:00Z',
+        signedAt: '2026-08-02T14:30:00Z',
+      },
+    ]);
+
+    const records = await clinicAPI.getDentistPatientRecords(84);
+
+    expect(records).toEqual([
+      {
+        id: 501,
+        patientName: 'Alice Ng',
+        lastVisit: '2026-08-02',
+        treatment: 'Composite filling',
+      },
+    ]);
+  });
+
   it('clinic patient records use clinic patients endpoint', async () => {
     const patients = [
       {

@@ -11,6 +11,31 @@ import {
   UpdateClinicRequest,
 } from '../types';
 
+const isSignedClinicalNote = (note: any): boolean =>
+  note?.isDraft !== true && Boolean(note?.signedAt);
+
+const parseNoteTimestamp = (value?: string | null): number => {
+  if (!value) {
+    return Number.NEGATIVE_INFINITY;
+  }
+  const parsed = Date.parse(value);
+  return Number.isNaN(parsed) ? Number.NEGATIVE_INFINITY : parsed;
+};
+
+const pickLatestClinicalNote = (
+  current: any,
+  candidate: any,
+  getTimestamp: (note: any) => string | null | undefined,
+): any => {
+  if (!current) {
+    return candidate;
+  }
+  return parseNoteTimestamp(getTimestamp(candidate)) >
+      parseNoteTimestamp(getTimestamp(current))
+    ? candidate
+    : current;
+};
+
 const clinicAPI = {
   async getClinics(): Promise<Clinic[]> {
     return api.get('/api/clinic/list/all');
@@ -164,12 +189,41 @@ const clinicAPI = {
    */
   async getDentistPatientRecords(dentistId: number): Promise<any[]> {
     const notes = ((await api.get(`/api/clinical-records/note/dentist/${dentistId}`)) as any[]) ?? [];
-    return notes.map((note) => ({
-      id: note.id,
-      patientName: note.patientName,
-      lastVisit: (note.signedAt ?? note.createdAt)?.slice(0, 10),
-      treatment: note.treatmentPerformed ?? note.diagnosis,
-    }));
+    const byPatient = new Map<string, { latestSigned: any; latestNote: any }>();
+
+    notes.forEach((note, index) => {
+      if (!note) {
+        return;
+      }
+      const key = note.patientId != null ? `patient:${note.patientId}` : `note:${note.id ?? index}`;
+      const entry = byPatient.get(key) ?? { latestSigned: null, latestNote: null };
+      if (isSignedClinicalNote(note)) {
+        entry.latestSigned = pickLatestClinicalNote(
+          entry.latestSigned,
+          note,
+          (item) => item.signedAt ?? item.createdAt,
+        );
+      }
+      entry.latestNote = pickLatestClinicalNote(
+        entry.latestNote,
+        note,
+        (item) => (item.isDraft === true ? item.createdAt : (item.signedAt ?? item.createdAt)),
+      );
+      byPatient.set(key, entry);
+    });
+
+    return Array.from(byPatient.values()).map(({ latestSigned, latestNote }) => {
+      const chosen = latestSigned ?? latestNote;
+      const lastVisitSource = latestSigned
+        ? (latestSigned.signedAt ?? latestSigned.createdAt)
+        : latestNote?.createdAt;
+      return {
+        id: chosen.id,
+        patientName: chosen.patientName,
+        lastVisit: lastVisitSource?.slice(0, 10),
+        treatment: chosen.treatmentPerformed ?? chosen.diagnosis,
+      };
+    });
   },
 
   /**
