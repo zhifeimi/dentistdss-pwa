@@ -242,6 +242,14 @@ api.interceptors.response.use(
       // falls out of the range of 2xx
       console.error('API Error Response:', error.response.status, error.response.data);
       userMessage = getHttpErrorMessage(error.response.status);
+      // A 4xx envelope carries the backend's reason ("No bookable dates in
+      // range", an overlap, ...). Surface it in the snackbar and on the
+      // rejected error, which callers display. 5xx text stays generic.
+      const serverMessage = (error.response.data as { message?: unknown } | undefined)?.message;
+      if (error.response.status < 500 && typeof serverMessage === 'string' && serverMessage.trim()) {
+        userMessage = serverMessage;
+        error.message = serverMessage;
+      }
 
       // Handle authentication errors
       if (error.response.status === 401) {

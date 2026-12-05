@@ -16,6 +16,7 @@ import {
   TOUCH_TARGETS
 } from '../../../utils/mobileOptimization';
 import api from '../../../services';
+import dayjs from '../../../utils/dayjs';
 import PageHeader from '../../../components/Dashboard/shared/PageHeader';
 
 interface Patient {
@@ -148,7 +149,7 @@ const PatientsPage: React.FC = () => {
                 color="text.secondary"
                 sx={{ fontSize: { xs: '0.75rem', sm: '0.8rem' } }}
               >
-                Next: {patient.nextAppointment}
+                Next: {dayjs(patient.nextAppointment).format('YYYY-MM-DD h:mm A')}
               </Typography>
             )}
           </Box>
