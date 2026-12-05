@@ -39,7 +39,8 @@ export const loadAvailabilityData = async (
 };
 
 /**
- * Create new availability slot
+ * Create availability. A recurring request creates one dated slot per week;
+ * only the first is returned (callers reload the range afterwards).
  */
 export const createAvailabilitySlot = async (
   user: User,
@@ -61,10 +62,15 @@ export const createAvailabilitySlot = async (
     effectiveUntil: availabilityData.effectiveUntil || formatDate(new Date())
   });
 
+  const first = result?.[0];
+  if (!first) {
+    throw new Error('No availability slot created');
+  }
+
   return {
-    ...result,
-    isBlocked: (result as any).isBlocked || false,
-    isActive: (result as any).isActive !== false
+    ...first,
+    isBlocked: Boolean(first.isBlocked),
+    isActive: first.isActive !== false
   };
 };
 
