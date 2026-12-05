@@ -8,7 +8,6 @@ import {
   Dentist,
   DentistAvailability,
   Holiday,
-  TimeSlot,
   UpdateClinicRequest,
 } from '../types';
 
@@ -62,41 +61,15 @@ const clinicAPI = {
     startDate: string,
     endDate: string,
   ): Promise<DentistAvailability[]> {
-    return api.get(`/api/clinic/dentist-availability/dentist/${dentistId}`, {
+    return api.get(`/api/appointment/availability/dentist/${dentistId}`, {
       params: { startDate, endDate },
     });
   },
 
   /**
-   * Get dentist availability for a specific date
-   * @param dentistId - The dentist's user ID
-   * @param date - Date in YYYY-MM-DD format
-   * @returns Array of availability objects
-   */
-  async getDentistAvailabilityByDate(
-    dentistId: number,
-    date: string,
-  ): Promise<DentistAvailability[]> {
-    return api.get(`/api/clinic/dentist-availability/dentist/${dentistId}/date/${date}`);
-  },
-
-  /**
-   * Get available slots for a dentist
-   * @param dentistId - The dentist's user ID
-   * @param clinicId - The clinic ID
-   * @param date - Date in YYYY-MM-DD format
-   * @returns Array of available slot objects
-   */
-  async getAvailableSlots(dentistId: number, clinicId: number, date: string): Promise<TimeSlot[]> {
-    return api.get('/api/clinic/dentist-availability/available-slots', {
-      params: { dentistId, clinicId, date },
-    });
-  },
-
-  /**
-   * Create new availability slot
+   * Create new availability slots
    * @param availabilityData - Availability data object
-   * @returns Created availability object
+   * @returns Array of created availability objects (one per created date)
    */
   async createAvailability(availabilityData: {
     dentistId: number;
@@ -107,8 +80,8 @@ const clinicAPI = {
     isRecurring: boolean;
     effectiveFrom: string;
     effectiveUntil: string;
-  }): Promise<DentistAvailability> {
-    return api.post('/api/clinic/dentist-availability', availabilityData);
+  }): Promise<DentistAvailability[]> {
+    return api.post('/api/appointment/availability', availabilityData);
   },
 
   /**
@@ -118,7 +91,7 @@ const clinicAPI = {
    * @returns Updated availability object
    */
   async blockAvailabilitySlot(id: number, reason: string): Promise<DentistAvailability> {
-    return api.put(`/api/clinic/dentist-availability/${id}/block`, { reason });
+    return api.put(`/api/appointment/availability/${id}/block`, { reason });
   },
 
   /**
@@ -127,7 +100,7 @@ const clinicAPI = {
    * @returns Updated availability object
    */
   async unblockAvailabilitySlot(id: number): Promise<DentistAvailability> {
-    return api.put(`/api/clinic/dentist-availability/${id}/unblock`);
+    return api.put(`/api/appointment/availability/${id}/unblock`);
   },
 
   /**
@@ -136,7 +109,7 @@ const clinicAPI = {
    * @returns Success response
    */
   async deleteAvailabilitySlot(id: number): Promise<void> {
-    return api.delete(`/api/clinic/dentist-availability/${id}`);
+    return api.delete(`/api/appointment/availability/${id}`);
   },
 
   /**
@@ -190,7 +163,13 @@ const clinicAPI = {
    * @returns Array of patient record objects
    */
   async getDentistPatientRecords(dentistId: number): Promise<any[]> {
-    return api.get(`/api/clinic/clinical-note/dentist/${dentistId}`);
+    const notes = ((await api.get(`/api/clinical-records/note/dentist/${dentistId}`)) as any[]) ?? [];
+    return notes.map((note) => ({
+      id: note.id,
+      patientName: note.patientName,
+      lastVisit: (note.signedAt ?? note.createdAt)?.slice(0, 10),
+      treatment: note.treatmentPerformed ?? note.diagnosis,
+    }));
   },
 
   /**
@@ -199,7 +178,7 @@ const clinicAPI = {
    * @returns Array of patient record objects
    */
   async getClinicPatientRecords(clinicId: number): Promise<any[]> {
-    return api.get(`/api/clinic/clinical-note/clinic/${clinicId}`);
+    return api.get(`/api/clinic/${clinicId}/patients`);
   },
 
   // Holiday Management API Methods (clinic-service /clinic/{clinicId}/holidays)
