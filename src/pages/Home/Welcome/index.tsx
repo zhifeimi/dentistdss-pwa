@@ -4,13 +4,14 @@ import { useLocation } from 'react-router';
 import HeroSection from './sections/HeroSection';
 import HowItWorks from './sections/HowItWorks';
 import DentabotSection from './sections/DentabotSection';
+import GuidesPreviewSection from './sections/GuidesPreviewSection';
 import ForClinics from './sections/ForClinics';
 
 /**
- * Welcome — the public home page. Patients first (search, how booking works,
- * Dentabot), then the clinic pitch. Sections are small and code-built, so
- * they ship in this route's chunk rather than lazily, which also lets
- * /#for-clinics scroll to a section that already exists.
+ * Welcome: the public home page. Patient-first flow (monumental daylight hero
+ * and interactive care preview, booking sequence, Dentabot sanctuary, oral
+ * health guides) leading into the deep harbour-pine practice chapter. Sections
+ * stay in this route chunk so /#for-clinics scrolls immediately.
  */
 const Welcome: React.FC = () => {
   const { hash } = useLocation();
@@ -24,6 +25,7 @@ const Welcome: React.FC = () => {
       <HeroSection />
       <HowItWorks />
       <DentabotSection />
+      <GuidesPreviewSection />
       <ForClinics />
     </Box>
   );

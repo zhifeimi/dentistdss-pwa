@@ -1,9 +1,9 @@
 {
   "name": "DentistDSS",
   "short_name": "DentistDSS",
-  "description": "Find a dentist, book online and manage your clinic",
-  "theme_color": "#0B5D52",
-  "background_color": "#F4F7F6",
+  "description": "Find Australian dental clinics, book online, and run a calm practice.",
+  "theme_color": "#0D5C50",
+  "background_color": "#FAFCFB",
   "display": "standalone",
   "start_url": "/",
   "scope": "/",

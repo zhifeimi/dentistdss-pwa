@@ -1,32 +1,22 @@
 import React, { memo } from 'react';
 import {
+  alpha,
+  CircularProgress,
   Fab,
   Tooltip,
-  useTheme,
   useMediaQuery,
-  CircularProgress,
+  useTheme,
 } from '@mui/material';
 import ChatIcon from '@mui/icons-material/ChatBubbleOutlineRounded';
 
-/**
- * Floating Chat Button Props Interface
- */
 interface FloatingChatButtonProps {
   readonly isOpen: boolean;
   readonly isLoading: boolean;
   readonly onClick: () => void;
 }
 
-/**
- * Floating Chat Button Component
- * 
- * Follows SOLID principles:
- * - Single Responsibility: Only handles the floating button UI
- * - Open/Closed: Extensible through props interface
- * - Liskov Substitution: Can be replaced with different button implementations
- * - Interface Segregation: Focused interface for button operations
- * - Dependency Inversion: Depends on abstractions through props
- */
+const MOTION_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
 const FloatingChatButton: React.FC<FloatingChatButtonProps> = memo(({
   isOpen,
   isLoading,
@@ -37,32 +27,38 @@ const FloatingChatButton: React.FC<FloatingChatButtonProps> = memo(({
 
   const renderButtonContent = () => {
     if (isLoading) {
-      return (
-        <CircularProgress size={isSmallMobile ? 20 : 24} color="inherit" />
-      );
+      return <CircularProgress size={isSmallMobile ? 20 : 24} color="inherit" />;
     }
 
-    return (
-      <ChatIcon sx={{ fontSize: { xs: '1.3rem', sm: '1.5rem' } }} />
-    );
+    return <ChatIcon sx={{ fontSize: { xs: '1.3rem', sm: '1.45rem' } }} />;
   };
 
   return (
-    <Tooltip 
-      title="Chat with Dentabot" 
-      arrow 
+    <Tooltip
+      title="Chat with Dentabot"
+      arrow
       placement="left"
-      enterDelay={500}
-      leaveDelay={200}
+      enterDelay={400}
+      leaveDelay={180}
     >
-      <span> {/* Wrapper span needed for disabled Tooltip */}
+      <span>
+        {/* Wrapper span needed for disabled Tooltip */}
         <Fab
           color="primary"
           aria-label="chat"
+          aria-expanded={isOpen}
           onClick={onClick}
-          size={isSmallMobile ? "medium" : "large"}
+          size={isSmallMobile ? 'medium' : 'large'}
           disabled={isLoading}
-          sx={{ width: { xs: 48, sm: 56 }, height: { xs: 48, sm: 56 } }}
+          sx={{
+            width: { xs: 50, sm: 56 },
+            height: { xs: 50, sm: 56 },
+            border: `1px solid ${alpha(theme.palette.common.white, 0.16)}`,
+            transition: `background-color 180ms ${MOTION_EASE}, transform 180ms ${MOTION_EASE}, box-shadow 180ms ${MOTION_EASE}`,
+            '&:hover': {
+              transform: 'translateY(-1px)',
+            },
+          }}
         >
           {renderButtonContent()}
         </Fab>

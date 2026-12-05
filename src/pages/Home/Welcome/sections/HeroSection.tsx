@@ -1,25 +1,29 @@
 import React, { useState } from 'react';
 import {
+  alpha,
   Box,
   Button,
   Container,
-  Grid,
   InputAdornment,
+  InputBase,
   Link,
-  TextField,
   Typography,
+  useTheme,
 } from '@mui/material';
 import { Search as SearchIcon } from '@mui/icons-material';
 import { useNavigate } from 'react-router';
 import { OPEN_DENTABOT_EVENT } from '../../../../components/Home/Helper';
-import HeroLedger from './HeroLedger';
+import CarePreviewStage from './CarePreviewStage';
+
+const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
 /**
- * HeroSection — the patient's first task, front and centre: a working clinic
- * search that hands its query to /find-a-clinic, plus a way to ask Dentabot
- * first. The ledger on the right shows what booking looks like.
+ * HeroSection: centered monumental daylight hero bleeding to y = 0 behind the
+ * borderless header, anchored by clinic search and the wide CarePreviewStage.
  */
 const HeroSection: React.FC = () => {
+  const theme = useTheme();
+  const isDark = theme.palette.mode === 'dark';
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
 
@@ -30,71 +34,146 @@ const HeroSection: React.FC = () => {
   };
 
   return (
-    <Box component="section" sx={{ pt: { xs: 4, md: 8 }, pb: { xs: 8, md: 12 } }}>
+    <Box
+      component="section"
+      aria-labelledby="welcome-hero-heading"
+      sx={{
+        pt: { xs: 12, md: 16 },
+        pb: { xs: 8, md: 12 },
+        backgroundImage: isDark
+          ? 'radial-gradient(110% 58% at 50% 0%, rgba(110, 208, 186, 0.11) 0%, rgba(17, 33, 30, 0.45) 48%, transparent 100%)'
+          : 'radial-gradient(110% 58% at 50% 0%, rgba(13, 92, 80, 0.08) 0%, rgba(239, 244, 242, 0.55) 46%, transparent 100%)',
+      }}
+    >
       <Container maxWidth="lg">
-        <Grid container spacing={{ xs: 6, md: 8 }} sx={{ alignItems: 'center' }}>
-          <Grid size={{ xs: 12, md: 7 }}>
-            <Typography variant="h1" sx={{ maxWidth: '14ch' }}>
-              Find a dentist and book a time that suits you
-            </Typography>
-            <Typography
-              sx={{ mt: 3, maxWidth: '44ch', fontSize: '1.125rem', color: 'text.secondary' }}
-            >
-              Search clinics by suburb, name or treatment, see who can take you, and book online. No
-              phone queue.
-            </Typography>
+        <Box
+          sx={{
+            maxWidth: 760,
+            mx: 'auto',
+            textAlign: 'center',
+          }}
+        >
+          <Typography
+            id="welcome-hero-heading"
+            variant="h1"
+            sx={{
+              maxWidth: '15ch',
+              mx: 'auto',
+              textWrap: 'balance',
+              color: 'text.primary',
+            }}
+          >
+            Dental care, booked with clarity.
+          </Typography>
 
-            <Box
-              component="form"
-              role="search"
-              onSubmit={handleSubmit}
+          <Typography
+            sx={{
+              mt: 2.5,
+              mx: 'auto',
+              maxWidth: '52ch',
+              fontSize: '1rem',
+              lineHeight: 1.65,
+              color: 'text.secondary',
+            }}
+          >
+            Compare Australian dental clinics, see open appointments in real time, and book online
+            without waiting on hold.
+          </Typography>
+
+          <Box
+            component="form"
+            role="search"
+            onSubmit={handleSubmit}
+            sx={{
+              mt: { xs: 3.5, md: 4.5 },
+              mx: 'auto',
+              maxWidth: 640,
+              p: 0.75,
+              display: 'flex',
+              flexDirection: { xs: 'column', sm: 'row' },
+              alignItems: 'stretch',
+              gap: 0.75,
+              bgcolor: 'background.paper',
+              border: 1,
+              borderColor: 'divider',
+              borderRadius: 2.5,
+              boxShadow: isDark
+                ? '0 10px 30px rgba(0, 0, 0, 0.36)'
+                : '0 10px 30px rgba(8, 45, 40, 0.07)',
+              transition: `border-color 180ms ${EASE}, box-shadow 180ms ${EASE}`,
+              '&:focus-within': {
+                borderColor: 'primary.main',
+                boxShadow: `0 0 0 3px ${alpha(theme.palette.primary.main, isDark ? 0.24 : 0.14)}`,
+              },
+            }}
+          >
+            <InputBase
+              fullWidth
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Suburb, clinic, or treatment"
+              inputProps={{ 'aria-label': 'Search clinics', enterKeyHint: 'search' }}
+              startAdornment={
+                <InputAdornment position="start" sx={{ mr: 1.25 }}>
+                  <SearchIcon sx={{ color: 'text.secondary', fontSize: 22 }} aria-hidden />
+                </InputAdornment>
+              }
               sx={{
-                mt: 4,
-                display: 'flex',
-                gap: 1.5,
-                maxWidth: 560,
-                flexDirection: { xs: 'column', sm: 'row' },
+                flex: 1,
+                px: 1.5,
+                py: { xs: 1.125, sm: 0.75 },
+                fontSize: '1rem',
+                color: 'text.primary',
+                '& input::placeholder': {
+                  color: 'text.secondary',
+                  opacity: 1,
+                },
+              }}
+            />
+            <Button
+              type="submit"
+              variant="contained"
+              size="large"
+              sx={{
+                flexShrink: 0,
+                px: 3,
+                borderRadius: 1.75,
+                transition: `background-color 180ms ${EASE}`,
               }}
             >
-              <TextField
-                fullWidth
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Suburb, clinic or treatment"
-                slotProps={{
-                  htmlInput: { 'aria-label': 'Search clinics', enterKeyHint: 'search' },
-                  input: {
-                    startAdornment: (
-                      <InputAdornment position="start">
-                        <SearchIcon sx={{ color: 'text.secondary' }} />
-                      </InputAdornment>
-                    ),
-                  },
-                }}
-              />
-              <Button type="submit" variant="contained" size="large" sx={{ flexShrink: 0 }}>
-                Search clinics
-              </Button>
-            </Box>
+              Find a clinic
+            </Button>
+          </Box>
 
-            <Typography variant="body2" sx={{ mt: 2.5, color: 'text.secondary' }}>
-              Not sure it needs a visit?{' '}
-              <Link
-                component="button"
-                type="button"
-                onClick={() => window.dispatchEvent(new Event(OPEN_DENTABOT_EVENT))}
-                sx={{ verticalAlign: 'baseline', fontSize: 'inherit' }}
-              >
-                Ask Dentabot
-              </Link>
-              , our dental assistant, any time of day.
-            </Typography>
-          </Grid>
+          <Typography
+            sx={{
+              mt: 2.25,
+              fontSize: '0.875rem',
+              color: 'text.secondary',
+              lineHeight: 1.6,
+            }}
+          >
+            Unsure whether a symptom needs a visit?{' '}
+            <Link
+              component="button"
+              type="button"
+              onClick={() => window.dispatchEvent(new Event(OPEN_DENTABOT_EVENT))}
+              sx={{
+                verticalAlign: 'baseline',
+                fontSize: 'inherit',
+                fontWeight: 600,
+                color: 'primary.main',
+              }}
+            >
+              Ask Dentabot
+            </Link>{' '}
+            for plain-English guidance any time.
+          </Typography>
+        </Box>
 
-          <Grid size={{ xs: 12, md: 5 }}>
-            <HeroLedger />
-          </Grid>
-        </Grid>
+        <Box sx={{ mt: { xs: 5, md: 6.5 } }}>
+          <CarePreviewStage />
+        </Box>
       </Container>
     </Box>
   );

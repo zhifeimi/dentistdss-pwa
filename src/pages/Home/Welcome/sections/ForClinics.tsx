@@ -1,94 +1,177 @@
 import React from 'react';
-import { Box, Button, Container, Grid, Typography, useTheme } from '@mui/material';
+import { Box, Button, Container, Link, Typography, useTheme } from '@mui/material';
 import { Link as RouterLink } from 'react-router';
 import ClinicSchedulePreview from './ClinicSchedulePreview';
 
 const CAPABILITIES: { title: string; text: string }[] = [
   {
     title: 'Online booking',
-    text: 'Patients book open times straight into your schedule. You set working hours, holidays and blocked slots.',
+    text:
+      'Patients book open times straight into your clinic schedule. You control practitioner hours, public holidays, and blocked slots.',
   },
   {
-    title: 'Patient records',
-    text: 'Dental records, clinical notes and images kept together, one file per patient.',
+    title: 'Shared patient records',
+    text:
+      'Clinical notes, appointment history, and dental images stay organised in one shared patient record across your practice.',
   },
   {
-    title: 'AI receptionist and summaries',
-    text: 'Dentabot handles routine questions, and visit notes become plain-language summaries.',
+    title: 'AI reception and note summaries',
+    text:
+      'Dentabot answers routine patient questions around the clock and turns clinical notes into clear plain-English summaries.',
   },
   {
-    title: 'Roles and approvals',
-    text: 'Admins approve staff accounts and decide what dentists and receptionists can see.',
+    title: 'Role-based staff approvals',
+    text:
+      'Clinic administrators approve new staff accounts and set separate permissions for dentists and receptionists.',
   },
 ];
 
+const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
 /**
- * ForClinics — the business side, on a deep scrubs band so it reads as a
- * different audience: what a clinic gets, shown with the product itself.
+ * ForClinics: deep harbour-pine executive chapter with a full-width editorial
+ * header above the wide ClinicSchedulePreview and 4-column capability ledger.
  */
 const ForClinics: React.FC = () => {
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
-  // Inverted band: fixed colors in both modes, chosen against each other.
-  const band = isDark ? '#0F2B26' : '#073B34';
-  const onBand = '#ECF5F2';
-  const onBandMuted = '#A9C9C0';
-  const rule = 'rgba(236, 245, 242, 0.18)';
+
+  const bg = `var(--dss-executive-bg, ${isDark ? '#0C2521' : '#082D28'})`;
+  const ink = 'var(--dss-executive-ink, #F1F7F5)';
+  const muted = 'var(--dss-executive-muted, #AECAC2)';
+  const rule = 'var(--dss-executive-rule, rgba(241, 247, 245, 0.16))';
 
   return (
     <Box
       component="section"
       id="for-clinics"
       aria-labelledby="for-clinics-heading"
-      sx={{ bgcolor: band, color: onBand, py: { xs: 8, md: 12 }, scrollMarginTop: 64 }}
+      sx={{
+        bgcolor: bg,
+        color: ink,
+        py: { xs: 9, md: 13 },
+        scrollMarginTop: 68,
+      }}
     >
       <Container maxWidth="lg">
-        <Grid container spacing={{ xs: 6, md: 8 }}>
-          <Grid size={{ xs: 12, md: 5 }}>
-            <Typography id="for-clinics-heading" variant="h2" sx={{ color: onBand, maxWidth: '16ch' }}>
-              Run your clinic's front desk from one screen
-            </Typography>
-            <Typography sx={{ mt: 2.5, color: onBandMuted, fontSize: '1.125rem', maxWidth: '42ch' }}>
-              Booking, schedules, patient records and an AI receptionist, shared by your whole team.
-              Patients book themselves and your staff see it straight away.
-            </Typography>
+        {/* Full-width editorial header */}
+        <Box sx={{ maxWidth: 740, mb: { xs: 5, md: 6 } }}>
+          <Typography
+            id="for-clinics-heading"
+            variant="h2"
+            sx={{ color: ink, maxWidth: '22ch' }}
+          >
+            Built for calm, organised dental practices
+          </Typography>
+          <Typography
+            sx={{
+              mt: 2.5,
+              fontSize: '1rem',
+              lineHeight: 1.65,
+              color: muted,
+              maxWidth: '58ch',
+            }}
+          >
+            Manage online bookings, practitioner schedules, patient records, and an AI receptionist
+            from one shared workspace. Patients book open times themselves and your team sees every
+            update straight away.
+          </Typography>
+        </Box>
 
-            <Box component="dl" sx={{ mt: 5, mb: 0 }}>
-              {CAPABILITIES.map(({ title, text }) => (
-                <Box key={title} sx={{ borderTop: `1px solid ${rule}`, py: 2 }}>
-                  <Typography component="dt" sx={{ fontWeight: 700 }}>{title}</Typography>
-                  <Typography component="dd" variant="body2" sx={{ m: 0, mt: 0.5, color: onBandMuted }}>
-                    {text}
-                  </Typography>
-                </Box>
-              ))}
-            </Box>
+        {/* Wide product showcase */}
+        <Box sx={{ mb: { xs: 6, md: 7 } }}>
+          <ClinicSchedulePreview />
+        </Box>
 
-            <Box sx={{ display: 'flex', gap: 1.5, mt: 4, flexWrap: 'wrap' }}>
-              <Button
-                component={RouterLink}
-                to="/signup/clinic-admin"
-                variant="contained"
-                size="large"
-                sx={{ bgcolor: onBand, color: '#073B34', '&:hover': { bgcolor: '#FFFFFF' } }}
+        {/* 4-column hairline capability ledger */}
+        <Box
+          component="dl"
+          sx={{
+            m: 0,
+            mb: { xs: 5, md: 6 },
+            display: 'grid',
+            gridTemplateColumns: {
+              xs: '1fr',
+              sm: 'repeat(2, minmax(0, 1fr))',
+              md: 'repeat(4, minmax(0, 1fr))',
+            },
+            gap: { xs: 3.5, md: 4 },
+          }}
+        >
+          {CAPABILITIES.map(({ title, text }) => (
+            <Box
+              key={title}
+              sx={{
+                borderTop: `1px solid ${rule}`,
+                pt: 2.5,
+                minWidth: 0,
+              }}
+            >
+              <Typography
+                component="dt"
+                sx={{
+                  fontSize: '1rem',
+                  fontWeight: 700,
+                  color: ink,
+                  lineHeight: 1.4,
+                }}
               >
-                Register your clinic
-              </Button>
-              <Button
-                component={RouterLink}
-                to="/for-clinics"
-                size="large"
-                sx={{ color: onBand, '&:hover': { bgcolor: 'rgba(236, 245, 242, 0.08)' } }}
+                {title}
+              </Typography>
+              <Typography
+                component="dd"
+                sx={{
+                  m: 0,
+                  mt: 1,
+                  fontSize: '1rem',
+                  lineHeight: 1.6,
+                  color: muted,
+                }}
               >
-                See how it works
-              </Button>
+                {text}
+              </Typography>
             </Box>
-          </Grid>
+          ))}
+        </Box>
 
-          <Grid size={{ xs: 12, md: 7 }} sx={{ alignSelf: 'center' }}>
-            <ClinicSchedulePreview />
-          </Grid>
-        </Grid>
+        {/* Clean action row */}
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 3,
+            flexWrap: 'wrap',
+          }}
+        >
+          <Button
+            component={RouterLink}
+            to="/signup/clinic-admin"
+            variant="contained"
+            size="large"
+            sx={{
+              bgcolor: ink,
+              color: '#082D28',
+              transition: `background-color 180ms ${EASE}`,
+              '&:hover': {
+                bgcolor: '#FFFFFF',
+              },
+            }}
+          >
+            Register your clinic
+          </Button>
+          <Link
+            component={RouterLink}
+            to="/for-clinics"
+            underline="hover"
+            sx={{
+              color: ink,
+              fontSize: '1rem',
+              fontWeight: 600,
+            }}
+          >
+            Explore practice software
+          </Link>
+        </Box>
       </Container>
     </Box>
   );

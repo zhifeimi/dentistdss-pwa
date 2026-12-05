@@ -1,13 +1,13 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
-  Paper,
   Box,
   CircularProgress,
+  Paper,
   Typography,
-  useTheme,
   useMediaQuery,
+  useTheme,
 } from '@mui/material';
-import { GoogleMap, LoadScript, Marker, InfoWindow } from '@react-google-maps/api';
+import { GoogleMap, InfoWindow, LoadScript, Marker } from '@react-google-maps/api';
 import config from '../../config';
 import ClinicInfoWindow from '../../components/FindAClinic/ClinicInfoWindow';
 import { useGeocoding } from '../../hooks/useGeocoding';
@@ -35,12 +35,8 @@ interface MapSectionProps {
 /**
  * MapSection Component
  *
- * Responsive Google Maps interface with:
- * - Mobile-first responsive design
- * - Geocoded clinic markers
- * - Interactive info windows
- * - Loading states and error handling
- * - Optimized map controls for mobile
+ * Responsive Google Maps interface with deferred loading, geocoded clinic
+ * markers, interactive info windows, and an architectural hairline frame.
  */
 const MapSection = React.memo<MapSectionProps>(({
   clinics,
@@ -53,7 +49,7 @@ const MapSection = React.memo<MapSectionProps>(({
   onInfoWindowClose,
   onMapLoad,
   onMapUnmount,
-  onClinicsWithCoordsChange
+  onClinicsWithCoordsChange,
 }) => {
   const theme = useTheme();
   const isTablet = useMediaQuery(theme.breakpoints.between('sm', 'md'));
@@ -89,7 +85,6 @@ const MapSection = React.memo<MapSectionProps>(({
   // Use geocoding hook for clinic coordinates
   const { clinicsWithCoords, geocoding } = useGeocoding(clinics);
 
-
   // Notify parent component when geocoded clinics change
   useEffect(() => {
     if (onClinicsWithCoordsChange) {
@@ -99,10 +94,8 @@ const MapSection = React.memo<MapSectionProps>(({
 
   // Find the selected clinic with coordinates from the geocoded list
   const selectedClinicWithCoords = selectedClinic
-    ? clinicsWithCoords.find(clinic => clinic.id === selectedClinic.id) || selectedClinic
+    ? clinicsWithCoords.find((clinic) => clinic.id === selectedClinic.id) || selectedClinic
     : null;
-
-
 
   // Responsive map height
   const getMapHeight = (): string => {
@@ -117,7 +110,6 @@ const MapSection = React.memo<MapSectionProps>(({
     height: '100%',
     minWidth: '100%',
     minHeight: getMapHeight(),
-    borderRadius: theme.shape.borderRadius,
     display: 'block',
     boxSizing: 'border-box',
   };
@@ -132,37 +124,40 @@ const MapSection = React.memo<MapSectionProps>(({
     rotateControl: false,
     fullscreenControl: !isMobile,
     gestureHandling: isMobile ? 'cooperative' : 'auto',
-    // Muted base map so clinic markers carry the color.
+    // Muted base map so clinic markers carry the colour.
     styles: [
       { stylers: [{ saturation: -55 }] },
       { featureType: 'poi', elementType: 'labels', stylers: [{ visibility: 'off' }] },
       { featureType: 'poi.medical', elementType: 'labels', stylers: [{ visibility: 'on' }] },
       { featureType: 'transit', stylers: [{ visibility: 'simplified' }] },
-    ]
+    ],
   });
 
-
+  const subtleSurface = `var(--dss-surface-subtle, ${
+    theme.palette.mode === 'light' ? '#EFF4F2' : '#11211E'
+  })`;
 
   return (
     <Paper
       ref={mapAreaRef}
-      elevation={3}
+      elevation={0}
       sx={{
         height: getMapHeight(),
         position: 'relative',
-        borderRadius: 2,
+        borderRadius: 2.5,
+        border: 1,
+        borderColor: 'divider',
+        bgcolor: subtleSurface,
         overflow: 'hidden',
-        width: '100%', // Ensure full width within Grid item
-        minWidth: '100%', // Prevent width collapse
-        maxWidth: '100%', // Prevent overflow
-        minHeight: getMapHeight(), // Ensure minimum height
+        width: '100%',
+        minWidth: '100%',
+        maxWidth: '100%',
+        minHeight: getMapHeight(),
         display: 'block',
         boxSizing: 'border-box',
         flex: '1 1 auto',
       }}
     >
-
-
       {/* Loading Overlay */}
       {geocoding && (
         <Box
@@ -172,15 +167,14 @@ const MapSection = React.memo<MapSectionProps>(({
             right: 16,
             zIndex: 1000,
             bgcolor: 'background.paper',
+            border: 1,
+            borderColor: 'divider',
             borderRadius: '50%',
             p: 1,
             boxShadow: 2,
           }}
         >
-          <CircularProgress
-            size={isMobile ? 24 : 32}
-            thickness={4}
-          />
+          <CircularProgress size={isMobile ? 22 : 28} thickness={4} />
         </Box>
       )}
 
@@ -188,115 +182,131 @@ const MapSection = React.memo<MapSectionProps>(({
         <Box
           aria-hidden
           data-testid="map-placeholder"
-          sx={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', bgcolor: 'action.hover' }}
+          sx={{
+            height: '100%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            bgcolor: subtleSurface,
+          }}
         >
-          <Typography variant="body2" sx={{ color: 'text.secondary' }}>Map</Typography>
+          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+            Map
+          </Typography>
         </Box>
       ) : (
-      <LoadScript
-        googleMapsApiKey={config.api.google.mapsApiKey}
-        onLoad={(): void => {
-          setIsGoogleMapsLoaded(true);
-        }}
-        onError={(): void => {
-          setIsGoogleMapsLoaded(false);
-        }}
-        loadingElement={
-          <Box
-            sx={{
-              height: '100%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              bgcolor: 'action.hover',
-            }}
-          >
-            <CircularProgress />
-          </Box>
-        }
-      >
-        <GoogleMap
-          mapContainerStyle={mapContainerStyle}
-          center={mapCenter}
-          zoom={mapZoom}
-          onLoad={onMapLoad}
-          onUnmount={onMapUnmount}
-          options={getMapOptions()}
-        >
-          {/* Clinic Markers */}
-          {isGoogleMapsLoaded && clinicsWithCoords
-            .filter(clinic => clinic.latitude && clinic.longitude)
-            .map((clinic, index) => (
-              <Marker
-                key={clinic.id || `clinic-${index}`}
-                position={{
-                  lat: typeof clinic.latitude === 'number' ? clinic.latitude : parseFloat(clinic.latitude || '0'),
-                  lng: typeof clinic.longitude === 'number' ? clinic.longitude : parseFloat(clinic.longitude || '0')
-                }}
-                onClick={(): void => {
-                  onMarkerClick(clinic);
-                }}
-                title={clinic.name}
-              />
-            ))
+        <LoadScript
+          googleMapsApiKey={config.api.google.mapsApiKey}
+          onLoad={(): void => {
+            setIsGoogleMapsLoaded(true);
+          }}
+          onError={(): void => {
+            setIsGoogleMapsLoaded(false);
+          }}
+          loadingElement={
+            <Box
+              sx={{
+                height: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                bgcolor: subtleSurface,
+              }}
+            >
+              <CircularProgress />
+            </Box>
           }
-
-          {/* Info Window */}
-          {isGoogleMapsLoaded &&
-            selectedClinicWithCoords &&
-            infoWindowOpen &&
-            selectedClinicWithCoords.latitude &&
-            selectedClinicWithCoords.longitude &&
-            window.google?.maps?.Size && (
-              <InfoWindow
-                position={{
-                  lat: typeof selectedClinicWithCoords.latitude === 'number' ? selectedClinicWithCoords.latitude : parseFloat(selectedClinicWithCoords.latitude || '0'),
-                  lng: typeof selectedClinicWithCoords.longitude === 'number' ? selectedClinicWithCoords.longitude : parseFloat(selectedClinicWithCoords.longitude || '0')
-                }}
-                onCloseClick={(): void => {
-                  onInfoWindowClose();
-                }}
-                options={{
-                  pixelOffset: new window.google.maps.Size(0, -30),
-                  maxWidth: isMobile ? 280 : 320,
-                  disableAutoPan: false,
-                }}
-              >
-                <div>
-                  <ClinicInfoWindow
-                    clinic={selectedClinicWithCoords}
-                    isMobile={isMobile}
+        >
+          <GoogleMap
+            mapContainerStyle={mapContainerStyle}
+            center={mapCenter}
+            zoom={mapZoom}
+            onLoad={onMapLoad}
+            onUnmount={onMapUnmount}
+            options={getMapOptions()}
+          >
+            {/* Clinic Markers */}
+            {isGoogleMapsLoaded &&
+              clinicsWithCoords
+                .filter((clinic) => clinic.latitude && clinic.longitude)
+                .map((clinic, index) => (
+                  <Marker
+                    key={clinic.id || `clinic-${index}`}
+                    position={{
+                      lat: typeof clinic.latitude === 'number'
+                        ? clinic.latitude
+                        : parseFloat(clinic.latitude || '0'),
+                      lng: typeof clinic.longitude === 'number'
+                        ? clinic.longitude
+                        : parseFloat(clinic.longitude || '0'),
+                    }}
+                    onClick={(): void => {
+                      onMarkerClick(clinic);
+                    }}
+                    title={clinic.name}
                   />
-                </div>
-              </InfoWindow>
-            )}
+                ))}
 
-          {/* Fallback message when clinic has no coordinates */}
-          {selectedClinic &&
-            infoWindowOpen &&
-            (!selectedClinicWithCoords?.latitude || !selectedClinicWithCoords?.longitude) && (
-              <Box
-                sx={{
-                  position: 'absolute',
-                  top: '50%',
-                  left: '50%',
-                  transform: 'translate(-50%, -50%)',
-                  bgcolor: 'background.paper',
-                  p: 2,
-                  borderRadius: 1,
-                  boxShadow: 3,
-                  zIndex: 1000,
-                  maxWidth: 300,
-                  textAlign: 'center'
-                }}
-              >
-                <Typography variant="body2" color="text.secondary">
-                  Location not available for {selectedClinic.name}
-                </Typography>
-              </Box>
-            )}
-        </GoogleMap>
-      </LoadScript>
+            {/* Info Window */}
+            {isGoogleMapsLoaded &&
+              selectedClinicWithCoords &&
+              infoWindowOpen &&
+              selectedClinicWithCoords.latitude &&
+              selectedClinicWithCoords.longitude &&
+              typeof window !== 'undefined' &&
+              window.google?.maps?.Size && (
+                <InfoWindow
+                  position={{
+                    lat: typeof selectedClinicWithCoords.latitude === 'number'
+                      ? selectedClinicWithCoords.latitude
+                      : parseFloat(selectedClinicWithCoords.latitude || '0'),
+                    lng: typeof selectedClinicWithCoords.longitude === 'number'
+                      ? selectedClinicWithCoords.longitude
+                      : parseFloat(selectedClinicWithCoords.longitude || '0'),
+                  }}
+                  onCloseClick={(): void => {
+                    onInfoWindowClose();
+                  }}
+                  options={{
+                    pixelOffset: new window.google.maps.Size(0, -30),
+                    maxWidth: isMobile ? 280 : 320,
+                    disableAutoPan: false,
+                  }}
+                >
+                  <div>
+                    <ClinicInfoWindow clinic={selectedClinicWithCoords} isMobile={isMobile} />
+                  </div>
+                </InfoWindow>
+              )}
+
+            {/* Fallback message when clinic has no coordinates */}
+            {selectedClinic &&
+              infoWindowOpen &&
+              (!selectedClinicWithCoords?.latitude || !selectedClinicWithCoords?.longitude) && (
+                <Box
+                  sx={{
+                    position: 'absolute',
+                    top: '50%',
+                    left: '50%',
+                    transform: 'translate(-50%, -50%)',
+                    bgcolor: 'background.paper',
+                    border: 1,
+                    borderColor: 'divider',
+                    p: 2,
+                    borderRadius: 2,
+                    boxShadow: 3,
+                    zIndex: 1000,
+                    maxWidth: 300,
+                    textAlign: 'center',
+                  }}
+                >
+                  <Typography variant="body2" color="text.secondary">
+                    Location not available for {selectedClinic.name}
+                  </Typography>
+                </Box>
+              )}
+          </GoogleMap>
+        </LoadScript>
       )}
     </Paper>
   );
