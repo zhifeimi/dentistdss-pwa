@@ -102,15 +102,6 @@ function buildMockSlot(params: {
   };
 }
 
-function expectDateRangeCovers(
-  request: { startDate: string | null; endDate: string | null },
-  dateStr: string,
-): void {
-  expect(request.startDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-  expect(request.endDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-  expect(request.startDate! <= dateStr && request.endDate! >= dateStr).toBe(true);
-}
-
 async function setTimePickerValue(
   page: Page,
   timeGroup: Locator,
@@ -140,6 +131,7 @@ test.describe('Dentist schedule management', () => {
     const todayStr = formatLocalDate(fixedNow);
     const todayDow = fixedNow.getDay();
     const todayDayLabel = DAYS_OF_WEEK[todayDow];
+    const monthRange = { startDate: '2026-06-01', endDate: '2026-06-30' };
 
     let nextSlotId = 201;
     const slots: MockSlot[] = [
@@ -154,7 +146,7 @@ test.describe('Dentist schedule management', () => {
     ];
 
     const unexpectedApiCalls: string[] = [];
-    const getRequests: Array<{ startDate: string | null; endDate: string | null }> = [];
+    let availabilityReads = 0;
     const createBodies: Array<Record<string, unknown>> = [];
     const blockCalls: Array<{ id: number; body: Record<string, unknown> }> = [];
     const unblockCalls: number[] = [];
@@ -182,14 +174,16 @@ test.describe('Dentist schedule management', () => {
       const path = url.pathname;
 
       if (method === 'GET' && path === '/api/appointment/availability/dentist/7') {
-        const startDate = url.searchParams.get('startDate');
-        const endDate = url.searchParams.get('endDate');
-        getRequests.push({ startDate, endDate });
+        expect({
+          startDate: url.searchParams.get('startDate'),
+          endDate: url.searchParams.get('endDate'),
+        }, 'Availability GET must cover the full month').toEqual(monthRange);
+        availabilityReads += 1;
 
         const matching = slots.filter((slot) =>
           slot.dentistId === 7 &&
-          (!startDate || slot.date >= startDate) &&
-          (!endDate || slot.date <= endDate)
+          slot.date >= monthRange.startDate &&
+          slot.date <= monthRange.endDate
         );
         await route.fulfill(jsonEnvelope(matching));
         return;
@@ -241,6 +235,9 @@ test.describe('Dentist schedule management', () => {
       const blockMatch = path.match(/^\/api\/appointment\/availability\/(\d+)\/block$/);
       if (method === 'PUT' && blockMatch) {
         const id = Number(blockMatch[1]);
+        expect(await request.headerValue('content-type'), 'Block request must send JSON').toMatch(
+          /^application\/json(?:\s*;|$)/i,
+        );
         const body = request.postDataJSON() as Record<string, unknown>;
         blockCalls.push({ id, body });
 
@@ -250,6 +247,7 @@ test.describe('Dentist schedule management', () => {
           return;
         }
         target.isBlocked = true;
+        target.isActive = false;
         target.blockReason = String(body.reason ?? '');
         await route.fulfill(jsonEnvelope(target, 'Slot blocked'));
         return;
@@ -266,6 +264,7 @@ test.describe('Dentist schedule management', () => {
           return;
         }
         target.isBlocked = false;
+        target.isActive = true;
         target.blockReason = null;
         await route.fulfill(jsonEnvelope(target, 'Slot unblocked'));
         return;
@@ -298,12 +297,12 @@ test.describe('Dentist schedule management', () => {
 
     await expect(page.getByRole('heading', { name: 'Your availability' })).toBeVisible();
     const seededSlotChip = page.getByRole('button', { name: '9:00 AM - 12:00 PM', exact: true });
+    const seededSlotCalendarEvent = page.locator('.rbc-event').filter({
+      hasText: '9:00 AM - 12:00 PM',
+    });
     await expect(seededSlotChip).toBeVisible();
-    await expect(
-      page.locator('.rbc-event').filter({ hasText: '9:00 AM - 12:00 PM' }),
-    ).toBeVisible();
-    expect(getRequests.length).toBeGreaterThanOrEqual(1);
-    expectDateRangeCovers(getRequests[0], todayStr);
+    await expect(seededSlotCalendarEvent).toBeVisible();
+    expect(availabilityReads).toBeGreaterThan(0);
 
     // 2. Create a weekly slot through the Add Availability dialog and verify across reload
     await page.getByRole('button', { name: 'Add availability' }).click();
@@ -347,23 +346,28 @@ test.describe('Dentist schedule management', () => {
       startTime: '14:00:00',
       endTime: '16:00:00',
       effectiveFrom: todayStr,
+      effectiveUntil: '2026-09-10',
     });
 
-    const getCountBeforeReload = getRequests.length;
+    const getCountBeforeReload = availabilityReads;
     await page.reload();
     await expect(page.getByRole('heading', { name: 'Your availability' })).toBeVisible();
     await expect(seededSlotChip).toBeVisible();
     await expect(newSlotChip).toBeVisible();
-    const postReloadGets = getRequests.slice(getCountBeforeReload);
-    expect(postReloadGets.length).toBeGreaterThanOrEqual(1);
-    expectDateRangeCovers(postReloadGets[0], todayStr);
+    expect(availabilityReads).toBeGreaterThan(getCountBeforeReload);
 
-    // Switch to Week view so the calendar shows this week's slots cleanly without month overflow
+    // Check the following Wednesday after reload, then return to the first occurrence.
     await page.getByRole('button', { name: 'Week' }).click();
     const newSlotCalendarEvent = page.locator('.rbc-event').filter({
       hasText: '2:00 PM - 4:00 PM',
     });
-    await expect(newSlotCalendarEvent).toBeVisible();
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Wednesday, June 17, 2026' })).toBeVisible();
+    await expect(newSlotChip).toBeVisible();
+    await expect(newSlotCalendarEvent).toContainText('Available');
+
+    await page.getByRole('button', { name: 'Today', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Wednesday, June 10, 2026' })).toBeVisible();
     await expect(newSlotCalendarEvent).toContainText('Available');
 
     // 3. Block the newly created slot with reason "Staff meeting"
@@ -387,18 +391,28 @@ test.describe('Dentist schedule management', () => {
     await expect(newSlotCalendarEvent).not.toContainText('Blocked');
     expect(unblockCalls).toEqual([201]);
 
-    // 5. Delete the slot
+    // 5. Cancel once without deleting, then reopen and confirm.
     await newSlotChip.click();
     await page.getByRole('menuitem', { name: 'Delete' }).click();
 
     const deleteDialog = page.getByRole('dialog', { name: 'Delete availability slot' });
+    await deleteDialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(deleteDialog).not.toBeVisible();
+    expect(deleteCalls, 'Cancel must leave the slot untouched').toEqual([]);
+    await expect(newSlotChip).toBeVisible();
+    await expect(newSlotCalendarEvent).toContainText('Available');
+
+    await newSlotChip.click();
+    await page.getByRole('menuitem', { name: 'Delete' }).click();
     await expect(deleteDialog).toBeVisible();
+    expect(deleteCalls, 'No DELETE before confirmation').toEqual([]);
     await deleteDialog.getByRole('button', { name: 'Delete' }).click();
 
     await expect(deleteDialog).not.toBeVisible();
     await expect(newSlotChip).toHaveCount(0);
     await expect(newSlotCalendarEvent).toHaveCount(0);
     await expect(seededSlotChip).toBeVisible();
+    await expect(seededSlotCalendarEvent).toContainText('Available');
     expect(deleteCalls).toEqual([201]);
 
     expect(unexpectedApiCalls, 'Unexpected /api/** requests').toEqual([]);
