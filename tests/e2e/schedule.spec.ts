@@ -108,11 +108,14 @@ test.describe('Dentist schedule management', () => {
     const unblockCalls: number[] = [];
     const deleteCalls: number[] = [];
 
-    // Catch-all registered first (lowest priority): any unmatched /api/** request fails the test.
-    await page.route('**/api/**', async (route) => {
-      unexpectedApiCalls.push(`${route.request().method()} ${route.request().url()}`);
-      await route.abort();
-    });
+    // Catch-all registered first (lowest priority): any unmatched /api/* request fails the test.
+    await page.route(
+      (url) => new URL(url).pathname.startsWith('/api/'),
+      async (route) => {
+        unexpectedApiCalls.push(`${route.request().method()} ${route.request().url()}`);
+        await route.abort();
+      },
+    );
 
     await mockAuthenticatedSession(page, dentistUser);
 
