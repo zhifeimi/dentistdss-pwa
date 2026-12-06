@@ -354,3 +354,31 @@ describe('401 refresh-retry transport', () => {
     expect(window.location.href).toBe(HOME_URL);
   });
 });
+
+describe('error message surfacing', () => {
+  it.each([
+    { status: 400, shown: 'No bookable dates in range' },
+    { status: 500, shown: 'Internal Server Error. Please try again later.' },
+  ])('shows the backend reason only for 4xx (HTTP $status)', async ({ status, shown }) => {
+    const snackbars: string[] = [];
+    const dispatchEvent = vi.spyOn(window, 'dispatchEvent').mockImplementation((event: Event) => {
+      if (event.type === 'show-snackbar') {
+        snackbars.push((event as CustomEvent).detail.message);
+      }
+      return true;
+    });
+    const error = {
+      message: `Request failed with status code ${status}`,
+      config: { url: '/api/appointment/availability', method: 'post', headers: {} },
+      response: { status, data: { success: false, message: 'No bookable dates in range' } },
+    };
+
+    try {
+      const rejected = await axiosMocks.interceptors.responseRejected(error).catch((e: any) => e);
+      expect(snackbars).toEqual([shown]);
+      expect(rejected.message).toBe(status < 500 ? shown : `Request failed with status code ${status}`);
+    } finally {
+      dispatchEvent.mockRestore();
+    }
+  });
+});

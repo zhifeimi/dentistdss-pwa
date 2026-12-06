@@ -43,6 +43,7 @@ const scrollToTop = () => window.scrollTo(0, 0);
 const linkSx = {
   color: 'text.secondary',
   fontWeight: 500,
+  transition: 'color 180ms cubic-bezier(0.22, 1, 0.36, 1)',
   '&:hover': { color: 'text.primary' },
 } as const;
 
@@ -50,26 +51,50 @@ const Footer: React.FC = () => {
   return (
     <Box
       component="footer"
-      sx={{ bgcolor: 'background.paper', borderTop: 1, borderColor: 'divider', mt: 'auto' }}
+      sx={{
+        bgcolor: 'background.paper',
+        borderTop: 1,
+        borderColor: 'divider',
+        mt: 'auto',
+      }}
     >
-      <Container maxWidth="lg" sx={{ py: { xs: 6, md: 8 } }}>
+      <Container maxWidth="lg" sx={{ py: { xs: 7, md: 9 } }}>
         <Grid container spacing={{ xs: 4, md: 6 }}>
-          <Grid size={{ xs: 12, md: 3 }}>
-            <Wordmark size={28} />
-            <Typography variant="body2" sx={{ mt: 2, color: 'text.secondary', maxWidth: '38ch' }}>
-              Online booking, patient records and an AI assistant for dental clinics and the people
-              they look after.
+          <Grid size={{ xs: 12, md: 4 }}>
+            <Wordmark size={30} />
+            <Typography
+              variant="body2"
+              sx={{
+                mt: 2.25,
+                color: 'text.secondary',
+                maxWidth: '38ch',
+                lineHeight: 1.65,
+              }}
+            >
+              Calm online booking, trusted oral health guides, and modern front-desk software for
+              Australian dental care.
             </Typography>
           </Grid>
+
           {GROUPS.map(({ title, links }) => (
-            <Grid key={title} size={{ xs: 6, md: 2 }} component="nav" aria-label={title}>
-              <Typography variant="subtitle2" component="h2" sx={{ mb: 1.5 }}>
+            <Grid key={title} size={{ xs: 6, sm: 4, md: 2 }} component="nav" aria-label={title}>
+              <Typography
+                variant="subtitle2"
+                component="h2"
+                sx={{ mb: 1.75, color: 'text.primary', fontWeight: 650 }}
+              >
                 {title}
               </Typography>
-              <Box component="ul" sx={{ listStyle: 'none', p: 0, m: 0, display: 'grid', gap: 1 }}>
+              <Box component="ul" sx={{ listStyle: 'none', p: 0, m: 0, display: 'grid', gap: 1.125 }}>
                 {links.map(({ label, to }) => (
                   <li key={to}>
-                    <Link component={RouterLink} to={to} onClick={scrollToTop} variant="body2" sx={linkSx}>
+                    <Link
+                      component={RouterLink}
+                      to={to}
+                      onClick={scrollToTop}
+                      variant="body2"
+                      sx={linkSx}
+                    >
                       {label}
                     </Link>
                   </li>
@@ -77,30 +102,65 @@ const Footer: React.FC = () => {
               </Box>
             </Grid>
           ))}
-          <Grid size={{ xs: 12, md: 3 }}>
-            <Typography variant="subtitle2" component="h2" sx={{ mb: 1.5 }}>
+
+          <Grid size={{ xs: 12, sm: 4, md: 2 }}>
+            <Typography
+              variant="subtitle2"
+              component="h2"
+              sx={{ mb: 1.75, color: 'text.primary', fontWeight: 650 }}
+            >
               Contact
             </Typography>
-            <Box sx={{ display: 'grid', gap: 1, justifyItems: 'start' }}>
+            <Box sx={{ display: 'grid', gap: 1.125, justifyItems: 'start' }}>
               <Link href="mailto:dentistdss@gmail.com" variant="body2" sx={linkSx}>
                 dentistdss@gmail.com
               </Link>
-              <Link component={RouterLink} to="/privacy" onClick={scrollToTop} variant="body2" sx={linkSx}>
+              <Link
+                component={RouterLink}
+                to="/privacy"
+                onClick={scrollToTop}
+                variant="body2"
+                sx={linkSx}
+              >
                 Privacy Policy
               </Link>
-              <Link component={RouterLink} to="/terms" onClick={scrollToTop} variant="body2" sx={linkSx}>
+              <Link
+                component={RouterLink}
+                to="/terms"
+                onClick={scrollToTop}
+                variant="body2"
+                sx={linkSx}
+              >
                 Terms &amp; Conditions
               </Link>
             </Box>
           </Grid>
         </Grid>
-        <Typography
-          variant="body2"
-          sx={{ mt: { xs: 5, md: 7 }, pt: 3, borderTop: 1, borderColor: 'divider', color: 'text.secondary' }}
+
+        <Box
+          sx={{
+            mt: { xs: 6, md: 8 },
+            pt: 3,
+            borderTop: 1,
+            borderColor: 'divider',
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 1.5,
+          }}
         >
-          © {new Date().getFullYear()} {config.app.name} by{' '}
-          <Link href="https://zhifei.org" color="inherit">Zhifei.org</Link>. All rights reserved.
-        </Typography>
+          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+            © {new Date().getFullYear()} {config.app.name} by{' '}
+            <Link href="https://zhifei.org" color="inherit" sx={{ fontWeight: 600 }}>
+              Zhifei.org
+            </Link>
+            . All rights reserved.
+          </Typography>
+          <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+            Dental directory and practice software, services limited in Australia
+          </Typography>
+        </Box>
       </Container>
     </Box>
   );

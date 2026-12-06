@@ -1,51 +1,64 @@
 import { alpha, createTheme, Shadows, Theme } from '@mui/material/styles';
 import { ThemeMode } from '../../types';
 
-// DentistDSS theme — "scrubs and enamel". Deep surgical green carries every
-// action and selection; a gum-pink accent (secondary) marks only what needs
-// attention right now; enamel-white surfaces and hairline rules keep dense
-// clinic screens calm. One typeface, Atkinson Hyperlegible Next, chosen for
-// legibility: anxious patients and staff scanning schedules all day.
+// DentistDSS theme: "Daylight Clinical Sanctuary".
+// Deep eucalyptus pine anchors primary actions, warm mineral brass carries
+// gentle secondary emphasis, and sunlit porcelain surfaces with crisp hairline
+// borders keep both patient journeys and clinic schedules calm. Two font
+// families only: Plus Jakarta Sans for editorial h1/h2 display headings and
+// Atkinson Hyperlegible Next for all body prose, UI controls, and dashboard
+// tables.
 const TOKENS = {
   light: {
-    background: '#F4F7F6', // enamel
-    paper: '#FFFFFF', // porcelain
-    primary: '#0B5D52', // scrubs
-    primaryLight: '#2F7D70',
-    primaryDark: '#07463E',
+    background: '#FAFCFB',
+    surfaceSubtle: '#EFF4F2',
+    paper: '#FFFFFF',
+    primary: '#0D5C50',
+    primaryLight: '#287A6D',
+    primaryDark: '#08473D',
     primaryContrast: '#FFFFFF',
-    accent: '#C23A5B', // gingiva
-    accentLight: '#E46A80',
-    accentDark: '#9C2645',
-    text: '#0F2724', // ink
-    textSecondary: '#52645F', // steel
-    divider: '#DCE4E1',
-    border: '#C9D5D1', // input outlines: stronger than dividers
+    accent: '#A85D22',
+    accentLight: '#C97B3E',
+    accentDark: '#824415',
+    accentContrast: '#FFFFFF',
+    text: '#0B2420',
+    textSecondary: '#4A615C',
+    divider: '#DCE5E2',
+    border: '#C2D1CC',
+    executiveBg: '#082D28',
   },
   dark: {
-    background: '#0C1715',
-    paper: '#13211E',
-    primary: '#6FCDB8',
-    primaryLight: '#94DCCB',
-    primaryDark: '#4FB09B',
-    primaryContrast: '#06241F',
-    accent: '#F28BA0',
-    accentLight: '#F7AFBE',
-    accentDark: '#E46A80',
-    text: '#E6EFEC',
-    textSecondary: '#9DB2AC',
-    divider: '#23352F',
-    border: '#354A44',
+    background: '#0A1614',
+    surfaceSubtle: '#11211E',
+    paper: '#132622',
+    primary: '#6ED0BA',
+    primaryLight: '#96DFCE',
+    primaryDark: '#4EB49E',
+    primaryContrast: '#06211C',
+    accent: '#E8A66A',
+    accentLight: '#F2BF8F',
+    accentDark: '#CF8A4C',
+    accentContrast: '#261304',
+    text: '#ECF4F1',
+    textSecondary: '#9AB2AC',
+    divider: '#213631',
+    border: '#324C46',
+    executiveBg: '#0C2521',
   },
 } as const;
+
+const DISPLAY_FONT_FAMILY =
+  '"Plus Jakarta Sans", "Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif';
 
 const FONT_FAMILY =
   '"Atkinson Hyperlegible Next Variable", "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
+const MOTION_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
 // Shadows only for floating layers (menus, dialogs, FABs); resting surfaces
 // use hairline borders instead.
 const makeShadows = (mode: ThemeMode): Shadows => {
-  const ink = mode === 'light' ? '15, 39, 36' : '0, 0, 0';
+  const ink = mode === 'light' ? '11, 36, 32' : '0, 0, 0';
   const strength = mode === 'light' ? 1 : 2.5;
   return [
     'none',
@@ -73,7 +86,7 @@ const theme = (mode: ThemeMode): Theme => {
         main: t.accent,
         light: t.accentLight,
         dark: t.accentDark,
-        contrastText: isLight ? '#FFFFFF' : '#2A0A12',
+        contrastText: t.accentContrast,
       },
       success: isLight
         ? { main: '#2F6B1F', light: '#4E8F3A', dark: '#21501A', contrastText: '#FFFFFF' }
@@ -103,7 +116,7 @@ const theme = (mode: ThemeMode): Theme => {
       },
     },
     shape: {
-      borderRadius: 8,
+      borderRadius: 10,
     },
     shadows: makeShadows(mode),
     typography: {
@@ -111,75 +124,87 @@ const theme = (mode: ThemeMode): Theme => {
       fontWeightRegular: 400,
       fontWeightMedium: 550,
       fontWeightBold: 700,
-      // Major-third scale on a 16px base. Display sizes flex with the
-      // viewport; working sizes (h4 and below) stay fixed so dashboards
-      // don't reflow as the window changes.
+      // Editorial display headings use Plus Jakarta Sans; body prose, UI labels,
+      // and dashboard views remain in Atkinson Hyperlegible Next.
       h1: {
-        fontSize: 'clamp(2.25rem, 1.4rem + 3.4vw, 3.75rem)',
+        fontFamily: DISPLAY_FONT_FAMILY,
+        fontSize: 'clamp(2.75rem, 1.75rem + 3.4vw, 4.5rem)',
         fontWeight: 700,
-        lineHeight: 1.06,
-        letterSpacing: '-0.028em',
+        lineHeight: 1.04,
+        letterSpacing: '-0.032em',
       },
       h2: {
-        fontSize: 'clamp(1.75rem, 1.3rem + 1.9vw, 2.5rem)',
-        fontWeight: 700,
+        fontFamily: DISPLAY_FONT_FAMILY,
+        fontSize: 'clamp(1.75rem, 1.3rem + 1.5vw, 2.35rem)',
+        fontWeight: 650,
         lineHeight: 1.12,
-        letterSpacing: '-0.022em',
+        letterSpacing: '-0.024em',
       },
       h3: {
+        fontFamily: FONT_FAMILY,
         fontSize: 'clamp(1.5rem, 1.3rem + 0.9vw, 1.953rem)',
         fontWeight: 680,
         lineHeight: 1.2,
         letterSpacing: '-0.016em',
       },
       h4: {
+        fontFamily: FONT_FAMILY,
         fontSize: '1.5625rem',
         fontWeight: 680,
         lineHeight: 1.24,
         letterSpacing: '-0.012em',
       },
       h5: {
+        fontFamily: FONT_FAMILY,
         fontSize: '1.25rem',
         fontWeight: 650,
         lineHeight: 1.3,
         letterSpacing: '-0.006em',
       },
       h6: {
+        fontFamily: FONT_FAMILY,
         fontSize: '1.0625rem',
         fontWeight: 650,
         lineHeight: 1.35,
       },
       subtitle1: {
+        fontFamily: FONT_FAMILY,
         fontSize: '1rem',
         fontWeight: 600,
         lineHeight: 1.45,
       },
       subtitle2: {
+        fontFamily: FONT_FAMILY,
         fontSize: '0.875rem',
         fontWeight: 600,
         lineHeight: 1.45,
       },
       body1: {
+        fontFamily: FONT_FAMILY,
         fontSize: '1rem',
         lineHeight: 1.6,
       },
       body2: {
+        fontFamily: FONT_FAMILY,
         fontSize: '0.875rem',
         lineHeight: 1.55,
       },
       caption: {
-        fontSize: '0.78125rem',
+        fontFamily: FONT_FAMILY,
+        fontSize: '0.8125rem',
         lineHeight: 1.45,
       },
-      // Sentence case: the sidebar's group labels read as words, not chrome.
+      // Sentence case: group labels read as calm words rather than micro-caps.
       overline: {
-        fontSize: '0.78125rem',
+        fontFamily: FONT_FAMILY,
+        fontSize: '0.8125rem',
         fontWeight: 600,
         lineHeight: 1.5,
         letterSpacing: 0,
         textTransform: 'none',
       },
       button: {
+        fontFamily: FONT_FAMILY,
         fontSize: '0.9375rem',
         fontWeight: 600,
         lineHeight: 1.5,
@@ -190,11 +215,14 @@ const theme = (mode: ThemeMode): Theme => {
     components: {
       MuiCssBaseline: {
         styleOverrides: {
-          // Tokens for the few stylesheets MUI doesn't reach (the schedule
-          // calendar), so they follow the light/dark switch too.
+          // Shared tokens for custom CSS, editorial bands, and the schedule
+          // calendar so every layer follows light and dark themes cleanly.
           ':root': {
+            '--dss-font-display': DISPLAY_FONT_FAMILY,
+            '--dss-font-sans': FONT_FAMILY,
             '--dss-paper': t.paper,
             '--dss-background': t.background,
+            '--dss-surface-subtle': t.surfaceSubtle,
             '--dss-text': t.text,
             '--dss-text-secondary': t.textSecondary,
             '--dss-divider': t.divider,
@@ -203,6 +231,10 @@ const theme = (mode: ThemeMode): Theme => {
             '--dss-primary-contrast': t.primaryContrast,
             '--dss-primary-tint': alpha(t.primary, isLight ? 0.08 : 0.16),
             '--dss-accent': t.accent,
+            '--dss-executive-bg': t.executiveBg,
+            '--dss-executive-ink': '#F1F7F5',
+            '--dss-executive-muted': '#AECAC2',
+            '--dss-executive-rule': 'rgba(241, 247, 245, 0.16)',
           },
           body: {
             backgroundColor: t.background,
@@ -256,17 +288,18 @@ const theme = (mode: ThemeMode): Theme => {
         },
         styleOverrides: {
           root: {
-            borderRadius: 8,
+            borderRadius: 10,
             minHeight: 40,
-            padding: '8px 16px',
+            padding: '8px 18px',
             whiteSpace: 'nowrap',
+            transition: `background-color 180ms ${MOTION_EASE}, border-color 180ms ${MOTION_EASE}, color 180ms ${MOTION_EASE}, transform 180ms ${MOTION_EASE}`,
             '@media (max-width: 600px)': {
               minHeight: 44,
             },
           },
           sizeSmall: {
-            minHeight: 32,
-            padding: '4px 12px',
+            minHeight: 34,
+            padding: '5px 12px',
             fontSize: '0.875rem',
             '@media (max-width: 600px)': {
               minHeight: 36,
@@ -274,13 +307,13 @@ const theme = (mode: ThemeMode): Theme => {
           },
           sizeLarge: {
             minHeight: 48,
-            padding: '12px 22px',
+            padding: '12px 24px',
             fontSize: '1rem',
           },
           outlined: {
             borderColor: t.border,
             '&:hover': {
-              borderColor: isLight ? '#A9BAB4' : '#4C645D',
+              borderColor: isLight ? '#9CB0AA' : '#4C6861',
             },
             '&.MuiButton-colorPrimary': {
               borderColor: alpha(t.primary, 0.45),
@@ -295,7 +328,8 @@ const theme = (mode: ThemeMode): Theme => {
       MuiIconButton: {
         styleOverrides: {
           root: {
-            borderRadius: 8,
+            borderRadius: 10,
+            transition: `background-color 180ms ${MOTION_EASE}, color 180ms ${MOTION_EASE}, border-color 180ms ${MOTION_EASE}`,
           },
         },
       },
@@ -303,8 +337,9 @@ const theme = (mode: ThemeMode): Theme => {
         styleOverrides: {
           root: {
             boxShadow: isLight
-              ? '0 2px 4px rgba(15, 39, 36, 0.10), 0 8px 20px rgba(15, 39, 36, 0.16)'
-              : '0 2px 4px rgba(0, 0, 0, 0.35), 0 8px 20px rgba(0, 0, 0, 0.45)',
+              ? '0 2px 6px rgba(11, 36, 32, 0.10), 0 10px 24px rgba(11, 36, 32, 0.16)'
+              : '0 2px 6px rgba(0, 0, 0, 0.35), 0 10px 24px rgba(0, 0, 0, 0.45)',
+            transition: `background-color 180ms ${MOTION_EASE}, transform 180ms ${MOTION_EASE}, box-shadow 180ms ${MOTION_EASE}`,
           },
         },
       },
@@ -316,10 +351,13 @@ const theme = (mode: ThemeMode): Theme => {
           rounded: {
             borderRadius: 12,
           },
-          // Low elevations are resting surfaces: a hairline instead of a
-          // shadow. Menus (8) and dialogs (24) keep their lift.
+          // Low elevations are resting porcelain surfaces: a crisp hairline
+          // instead of drop shadows. Menus (8) and dialogs (24) keep lift.
           ...Object.fromEntries(
-            [1, 2, 3, 4].map((n) => [`elevation${n}`, { border: `1px solid ${t.divider}`, boxShadow: 'none' }]),
+            [1, 2, 3, 4].map((n) => [
+              `elevation${n}`,
+              { border: `1px solid ${t.divider}`, boxShadow: 'none' },
+            ]),
           ),
         },
       },
@@ -330,8 +368,10 @@ const theme = (mode: ThemeMode): Theme => {
         styleOverrides: {
           root: {
             borderRadius: 12,
+            backgroundColor: t.paper,
             border: `1px solid ${t.divider}`,
             boxShadow: 'none',
+            transition: `border-color 180ms ${MOTION_EASE}, background-color 180ms ${MOTION_EASE}`,
           },
         },
       },
@@ -364,10 +404,11 @@ const theme = (mode: ThemeMode): Theme => {
         styleOverrides: {
           paper: {
             borderRadius: 16,
-            border: 'none',
+            border: `1px solid ${t.divider}`,
           },
           paperFullScreen: {
             borderRadius: 0,
+            border: 'none',
           },
         },
       },
@@ -385,7 +426,7 @@ const theme = (mode: ThemeMode): Theme => {
         styleOverrides: {
           paper: {
             border: `1px solid ${t.divider}`,
-            borderRadius: 10,
+            borderRadius: 12,
           },
         },
       },
@@ -393,7 +434,7 @@ const theme = (mode: ThemeMode): Theme => {
         styleOverrides: {
           paper: {
             border: `1px solid ${t.divider}`,
-            borderRadius: 10,
+            borderRadius: 12,
           },
           list: { padding: 6 },
         },
@@ -401,23 +442,24 @@ const theme = (mode: ThemeMode): Theme => {
       MuiMenuItem: {
         styleOverrides: {
           root: {
-            borderRadius: 6,
+            borderRadius: 8,
             minHeight: 40,
+            transition: `background-color 160ms ${MOTION_EASE}, color 160ms ${MOTION_EASE}`,
           },
         },
       },
       MuiTooltip: {
         styleOverrides: {
           tooltip: {
-            backgroundColor: isLight ? t.text : '#E6EFEC',
-            color: isLight ? '#FFFFFF' : '#0C1715',
+            backgroundColor: isLight ? t.text : '#ECF4F1',
+            color: isLight ? '#FFFFFF' : '#0A1614',
             fontSize: '0.8125rem',
             fontWeight: 500,
-            borderRadius: 6,
+            borderRadius: 8,
             padding: '6px 10px',
           },
           arrow: {
-            color: isLight ? t.text : '#E6EFEC',
+            color: isLight ? t.text : '#ECF4F1',
           },
         },
       },
@@ -437,12 +479,12 @@ const theme = (mode: ThemeMode): Theme => {
       MuiChip: {
         styleOverrides: {
           root: {
-            borderRadius: 6,
+            borderRadius: 8,
             fontWeight: 600,
           },
           sizeSmall: {
-            fontSize: '0.75rem',
-            height: 24,
+            fontSize: '0.8125rem',
+            height: 26,
           },
           outlined: {
             borderColor: t.border,
@@ -461,15 +503,16 @@ const theme = (mode: ThemeMode): Theme => {
       MuiOutlinedInput: {
         styleOverrides: {
           root: {
-            borderRadius: 8,
+            borderRadius: 10,
             backgroundColor: t.paper,
             '& .MuiOutlinedInput-notchedOutline': {
               borderColor: t.border,
+              transition: `border-color 180ms ${MOTION_EASE}`,
             },
             '&:hover:not(.Mui-disabled):not(.Mui-focused) .MuiOutlinedInput-notchedOutline': {
-              borderColor: isLight ? '#9FB1AB' : '#56706A',
+              borderColor: isLight ? '#96ABA4' : '#4E6A63',
             },
-            // 48px fields: comfortable touch targets without the 56px bulk.
+            // 48px fields: comfortable touch targets without 56px bulk.
             '& .MuiOutlinedInput-input:not(.MuiInputBase-inputMultiline):not(.MuiInputBase-inputSizeSmall):not(.MuiAutocomplete-input)':
               {
                 paddingTop: 12.5,
@@ -500,6 +543,7 @@ const theme = (mode: ThemeMode): Theme => {
         styleOverrides: {
           root: {
             borderRadius: 8,
+            transition: `background-color 160ms ${MOTION_EASE}, color 160ms ${MOTION_EASE}`,
             '&.Mui-selected': {
               backgroundColor: alpha(t.primary, isLight ? 0.08 : 0.14),
               color: t.primary,
@@ -530,6 +574,7 @@ const theme = (mode: ThemeMode): Theme => {
             fontSize: '0.9375rem',
             textTransform: 'none',
             color: t.textSecondary,
+            transition: `color 180ms ${MOTION_EASE}`,
           },
         },
       },
@@ -543,7 +588,7 @@ const theme = (mode: ThemeMode): Theme => {
             fontSize: '0.8125rem',
             fontWeight: 650,
             color: t.textSecondary,
-            backgroundColor: isLight ? '#F8FAF9' : '#17271F',
+            backgroundColor: t.surfaceSubtle,
           },
         },
       },
@@ -589,7 +634,7 @@ const theme = (mode: ThemeMode): Theme => {
       MuiStepIcon: {
         styleOverrides: {
           root: {
-            color: isLight ? '#C9D5D1' : '#354A44',
+            color: t.border,
             '&.Mui-active, &.Mui-completed': { color: t.primary },
           },
           text: { fontWeight: 700 },
@@ -608,7 +653,10 @@ const theme = (mode: ThemeMode): Theme => {
           underline: 'hover',
         },
         styleOverrides: {
-          root: { fontWeight: 600 },
+          root: {
+            fontWeight: 600,
+            transition: `color 180ms ${MOTION_EASE}`,
+          },
         },
       },
       MuiToggleButton: {
@@ -617,6 +665,7 @@ const theme = (mode: ThemeMode): Theme => {
             textTransform: 'none',
             fontWeight: 600,
             borderColor: t.border,
+            transition: `background-color 180ms ${MOTION_EASE}, border-color 180ms ${MOTION_EASE}, color 180ms ${MOTION_EASE}`,
             '&.Mui-selected': {
               color: t.primary,
               backgroundColor: alpha(t.primary, isLight ? 0.08 : 0.16),
@@ -634,15 +683,15 @@ const theme = (mode: ThemeMode): Theme => {
       duration: {
         shortest: 120,
         shorter: 160,
-        short: 200,
-        standard: 240,
-        complex: 320,
-        enteringScreen: 220,
-        leavingScreen: 180,
+        short: 180,
+        standard: 200,
+        complex: 280,
+        enteringScreen: 200,
+        leavingScreen: 160,
       },
       easing: {
         easeInOut: 'cubic-bezier(0.4, 0, 0.2, 1)',
-        easeOut: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        easeOut: MOTION_EASE,
         easeIn: 'cubic-bezier(0.4, 0, 1, 1)',
         sharp: 'cubic-bezier(0.4, 0, 0.6, 1)',
       },

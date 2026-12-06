@@ -1,22 +1,25 @@
 import React from 'react';
-import { Box, Container, Grid, Typography } from '@mui/material';
+import { Box, Container, Typography } from '@mui/material';
 
 const STEPS: { title: string; text: string }[] = [
   {
-    title: 'Search for a clinic',
-    text: 'Look up clinics near you by suburb, name or treatment and compare where they are.',
+    title: '1. Compare clinics near you',
+    text:
+      'Search by suburb, clinic name, or treatment to check opening hours, location, and available services side by side.',
   },
   {
-    title: 'Choose a dentist and a time',
-    text: 'See open appointments and pick the one that fits your day. No calls, no hold music.',
+    title: '2. Pick an open time online',
+    text:
+      'Choose the dentist and appointment slot that fits your week. Your clinic confirms the visit straight from its schedule.',
   },
   {
-    title: 'Tell the clinic why you are coming',
-    text: 'Add your reason and symptoms once, so your dentist has them before you sit down.',
+    title: '3. Arrive with your notes ready',
+    text:
+      'Share your reason for visiting and any symptoms once during booking so your dentist is prepared before you sit down.',
   },
 ];
 
-/** HowItWorks — the three booking steps, in order, on a ruled band. */
+/** HowItWorks: three-column architectural booking sequence on a clean hairline band. */
 const HowItWorks: React.FC = () => (
   <Box
     component="section"
@@ -26,39 +29,75 @@ const HowItWorks: React.FC = () => (
       borderTop: 1,
       borderBottom: 1,
       borderColor: 'divider',
-      py: { xs: 8, md: 11 },
+      py: { xs: 8, md: 12 },
     }}
   >
     <Container maxWidth="lg">
-      <Typography id="how-booking-works" variant="h2" sx={{ maxWidth: '18ch' }}>
-        How booking works
+      <Typography
+        id="how-booking-works"
+        variant="h2"
+        sx={{ maxWidth: '24ch', color: 'text.primary' }}
+      >
+        Three quiet steps from search to chair
       </Typography>
-      <Box component="ol" sx={{ listStyle: 'none', p: 0, m: 0, mt: { xs: 5, md: 7 } }}>
-        <Grid container spacing={{ xs: 4, md: 5 }}>
-          {STEPS.map(({ title, text }, index) => (
-            <Grid component="li" size={{ xs: 12, md: 4 }} key={title}>
-              <Box sx={{ borderTop: 2, borderColor: 'text.primary', pt: 2.5 }}>
-                <Typography
-                  aria-hidden
-                  sx={{
-                    fontSize: '2.5rem',
-                    fontWeight: 700,
-                    lineHeight: 1,
-                    color: 'primary.main',
-                    fontVariantNumeric: 'tabular-nums',
-                    mb: 2,
-                  }}
-                >
-                  {index + 1}
-                </Typography>
-                <Typography variant="h5" component="h3" sx={{ mb: 1 }}>
-                  {title}
-                </Typography>
-                <Typography sx={{ color: 'text.secondary', maxWidth: '36ch' }}>{text}</Typography>
-              </Box>
-            </Grid>
-          ))}
-        </Grid>
+
+      <Box
+        component="ol"
+        sx={{
+          listStyle: 'none',
+          p: 0,
+          m: 0,
+          mt: { xs: 5, md: 7 },
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0, 1fr))' },
+          gap: { xs: 4, md: 6 },
+        }}
+      >
+        {STEPS.map(({ title, text }) => (
+          <Box
+            component="li"
+            key={title}
+            sx={{
+              position: 'relative',
+              borderTop: 1,
+              borderColor: 'divider',
+              pt: 3,
+              '&::before': {
+                content: '""',
+                position: 'absolute',
+                top: -1,
+                left: 0,
+                width: 40,
+                height: 2,
+                bgcolor: 'primary.main',
+              },
+            }}
+          >
+            <Typography
+              component="h3"
+              sx={{
+                fontSize: '1rem',
+                fontWeight: 700,
+                color: 'text.primary',
+                fontVariantNumeric: 'tabular-nums',
+                lineHeight: 1.4,
+                mb: 1.25,
+              }}
+            >
+              {title}
+            </Typography>
+            <Typography
+              sx={{
+                fontSize: '1rem',
+                color: 'text.secondary',
+                lineHeight: 1.65,
+                maxWidth: '40ch',
+              }}
+            >
+              {text}
+            </Typography>
+          </Box>
+        ))}
       </Box>
     </Container>
   </Box>
