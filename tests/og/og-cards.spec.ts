@@ -122,7 +122,7 @@ test('og card default', async ({ page }) => {
   mkdirSync(outDir!, { recursive: true });
   await page.setContent(
     cardHtml(
-      'Dental care, booked with clarity.',
+      'Find the dental care close to you, and book with clarity.',
       'Compare Australian dental clinics, see open times, and book online.',
     ),
   );

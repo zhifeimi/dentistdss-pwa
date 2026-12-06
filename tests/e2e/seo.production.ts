@@ -6,7 +6,7 @@ import { expect, test } from '@playwright/test';
  * production build (tests/playwright.production-offline.config.ts).
  */
 const pages = [
-  { path: '/', h1: 'Dental care, booked with clarity.', indexable: true },
+  { path: '/', h1: 'Find the dental care close to you, and book with clarity.', indexable: true },
   { path: '/find-a-clinic', h1: 'Find a dental clinic', indexable: true },
   { path: '/learn', h1: 'Oral health guides', indexable: true },
   { path: '/learn/gum-disease', h1: 'Understanding Gum Disease: Early Signs and Prevention', indexable: true },
