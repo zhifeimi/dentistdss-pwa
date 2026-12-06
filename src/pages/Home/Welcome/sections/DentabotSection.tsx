@@ -1,41 +1,121 @@
 import React from 'react';
-import { Box, Button, Container, Grid, Typography } from '@mui/material';
+import { Box, Button, Container, Typography, useTheme } from '@mui/material';
 import { OPEN_DENTABOT_EVENT } from '../../../../components/Home/Helper';
 import ChatPreviewCard from './ChatPreviewCard';
 
-/** DentabotSection — what the assistant is for, and what it isn't. */
-const DentabotSection: React.FC = () => (
-  <Box component="section" aria-labelledby="dentabot-heading" sx={{ py: { xs: 8, md: 12 } }}>
-    <Container maxWidth="lg">
-      <Grid container spacing={{ xs: 6, md: 8 }} sx={{ alignItems: 'center' }}>
-        <Grid size={{ xs: 12, md: 6 }} sx={{ order: { xs: 1, md: 2 } }}>
-          <Typography id="dentabot-heading" variant="h2" sx={{ maxWidth: '16ch' }}>
-            Not sure it needs a dentist?
-          </Typography>
-          <Typography sx={{ mt: 2.5, color: 'text.secondary', fontSize: '1.125rem', maxWidth: '44ch' }}>
-            Describe what you feel in plain words. Dentabot explains the likely causes, suggests safe
-            self-care and tells you when it's time to book.
-          </Typography>
-          <Typography variant="body2" sx={{ mt: 2, color: 'text.secondary', maxWidth: '50ch' }}>
-            Dentabot gives general information, not a diagnosis. For severe pain, swelling or
-            bleeding that won't stop, contact a clinic or emergency service now.
-          </Typography>
-          <Button
-            variant="outlined"
-            color="primary"
-            size="large"
-            sx={{ mt: 4 }}
-            onClick={() => window.dispatchEvent(new Event(OPEN_DENTABOT_EVENT))}
+const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
+/**
+ * DentabotSection: asymmetric 5fr / 7fr editorial spread pairing art-directed
+ * imagery with plain-English clinical guidance copy and ChatPreviewCard.
+ */
+const DentabotSection: React.FC = () => {
+  const theme = useTheme();
+  const isDark = theme.palette.mode === 'dark';
+  const subtleBg = `var(--dss-surface-subtle, ${isDark ? '#11211E' : '#EFF4F2'})`;
+
+  return (
+    <Box
+      component="section"
+      aria-labelledby="dentabot-heading"
+      sx={{ py: { xs: 8, md: 12 } }}
+    >
+      <Container maxWidth="lg">
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: { xs: '1fr', md: '5fr 7fr' },
+            gap: { xs: 5, md: 8 },
+            alignItems: 'start',
+          }}
+        >
+          {/* Left editorial frame (5fr) */}
+          <Box
+            sx={{
+              width: '100%',
+              aspectRatio: '4 / 5',
+              bgcolor: subtleBg,
+              borderRadius: 3,
+              overflow: 'hidden',
+              border: 1,
+              borderColor: 'divider',
+            }}
           >
-            Ask Dentabot
-          </Button>
-        </Grid>
-        <Grid size={{ xs: 12, md: 6 }} sx={{ order: { xs: 2, md: 1 } }}>
-          <ChatPreviewCard />
-        </Grid>
-      </Grid>
-    </Container>
-  </Box>
-);
+            <Box
+              component="img"
+              src="/images/redesign/dentabot-care.png"
+              alt="Calm morning still life on pale honed stone with a glass of fresh water and eucalyptus"
+              loading="lazy"
+              sx={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+                display: 'block',
+              }}
+            />
+          </Box>
+
+          {/* Right clinical guidance + conversation preview (7fr) */}
+          <Box sx={{ minWidth: 0 }}>
+            <Typography
+              id="dentabot-heading"
+              variant="h2"
+              sx={{ maxWidth: '18ch', color: 'text.primary' }}
+            >
+              Calm answers before you book
+            </Typography>
+
+            <Typography
+              sx={{
+                mt: 2.5,
+                fontSize: '1rem',
+                lineHeight: 1.65,
+                color: 'text.secondary',
+                maxWidth: '60ch',
+              }}
+            >
+              Describe what you are feeling in your own words. Dentabot explains common causes,
+              outlines safe self-care while you wait, and helps you judge when to see a dentist.
+            </Typography>
+
+            <Typography
+              sx={{
+                mt: 2.5,
+                pl: 2,
+                borderLeft: 2,
+                borderColor: 'secondary.main',
+                fontSize: '1rem',
+                lineHeight: 1.65,
+                color: 'text.primary',
+                maxWidth: '60ch',
+              }}
+            >
+              Dentabot provides general dental information, not a clinical diagnosis. For severe
+              pain, facial swelling, or bleeding that will not stop, contact a clinic or call 000
+              immediately.
+            </Typography>
+
+            <Button
+              variant="contained"
+              color="primary"
+              size="large"
+              sx={{
+                mt: 3.5,
+                transition: `background-color 180ms ${EASE}`,
+              }}
+              onClick={() => window.dispatchEvent(new Event(OPEN_DENTABOT_EVENT))}
+            >
+              Ask Dentabot
+            </Button>
+
+            <Box sx={{ mt: 4.5 }}>
+              <ChatPreviewCard />
+            </Box>
+          </Box>
+        </Box>
+      </Container>
+    </Box>
+  );
+};
 
 export default DentabotSection;

@@ -103,9 +103,12 @@ const Header: React.FC<HeaderProps> = ({
             sx={{
                 width: { sm: `calc(100% - ${drawerWidth}px)` },
                 ml: { sm: `${drawerWidth}px` },
+                bgcolor: 'background.paper',
+                borderBottom: 1,
+                borderColor: 'divider',
             }}
         >
-            <Toolbar sx={{ minHeight: { xs: 56, sm: 64 }, gap: 1, px: { xs: 1, sm: 3 } }}>
+            <Toolbar sx={{ minHeight: { xs: 56, sm: 64 }, gap: 1, px: { xs: 1.5, sm: 3 } }}>
                 <IconButton
                     aria-label="open drawer"
                     edge="start"
@@ -114,7 +117,12 @@ const Header: React.FC<HeaderProps> = ({
                 >
                     <MenuIcon />
                 </IconButton>
-                <Typography variant="h6" component="div" noWrap sx={{ flex: 1, minWidth: 0 }}>
+                <Typography
+                    variant="h6"
+                    component="div"
+                    noWrap
+                    sx={{ flex: 1, minWidth: 0, fontWeight: 650, letterSpacing: '-0.01em' }}
+                >
                     {activeSectionLabel}
                 </Typography>
 
@@ -122,9 +130,22 @@ const Header: React.FC<HeaderProps> = ({
                     <IconButton
                         onClick={() => navigate('/messages')}
                         aria-label={messagesLabel}
-                        sx={{ color: 'text.secondary' }}
+                        sx={{
+                            color: 'text.secondary',
+                            transition: 'background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms cubic-bezier(0.22, 1, 0.36, 1)',
+                            '&:hover': { color: 'text.primary' },
+                        }}
                     >
-                        <Badge badgeContent={unreadCount} color="secondary">
+                        <Badge
+                            badgeContent={unreadCount}
+                            color="secondary"
+                            sx={{
+                                '& .MuiBadge-badge': {
+                                    fontVariantNumeric: 'tabular-nums',
+                                    fontWeight: 700,
+                                },
+                            }}
+                        >
                             <MailOutlinedIcon fontSize="small" />
                         </Badge>
                     </IconButton>
@@ -138,7 +159,10 @@ const Header: React.FC<HeaderProps> = ({
                     aria-controls="menu-appbar"
                     aria-haspopup="true"
                     onClick={handleUserMenuOpen}
-                    sx={{ ml: 0.5 }}
+                    sx={{
+                        ml: 0.5,
+                        transition: 'background-color 160ms cubic-bezier(0.22, 1, 0.36, 1)',
+                    }}
                 >
                     <Avatar
                         sx={(theme) => ({
@@ -162,10 +186,10 @@ const Header: React.FC<HeaderProps> = ({
                     keepMounted
                     open={Boolean(userMenuAnchorEl)}
                     onClose={handleUserMenuClose}
-                    slotProps={{ paper: { sx: { mt: 1, minWidth: 220 } } }}
+                    slotProps={{ paper: { sx: { mt: 1, minWidth: 224 } } }}
                 >
-                    <Box sx={{ px: 2, pt: 1, pb: 1.5 }}>
-                        <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                    <Box sx={{ px: 2, pt: 1.25, pb: 1.5 }}>
+                        <Typography variant="body2" sx={{ fontWeight: 650 }}>
                             {getDisplayName(currentUser ?? undefined)}
                         </Typography>
                         <Typography variant="caption" sx={{ color: 'text.secondary' }}>

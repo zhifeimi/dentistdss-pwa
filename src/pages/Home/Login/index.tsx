@@ -179,7 +179,7 @@ const Login: React.FC = () => {
     <GoogleAuthProvider>
     <AuthLayout
       title="Log in"
-      subtitle="Patients and clinic staff use the same login."
+      subtitle="Patients, dentists, receptionists, and clinic admins sign in here."
     >
         <Box component="form" onSubmit={handleSubmit} noValidate>
           <TextField

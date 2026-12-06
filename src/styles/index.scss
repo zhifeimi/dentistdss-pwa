@@ -1,5 +1,9 @@
-// Base styles. Body typography and colors come from the MUI theme
-// (CssBaseline); only what the theme doesn't cover lives here.
+// Base styles. Typography, palette tokens, and reduced-motion rules live in
+// the MUI theme (CssBaseline); only document-level defaults live here.
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
   -webkit-font-smoothing: antialiased;
@@ -9,4 +13,10 @@ body {
 
 code {
   font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

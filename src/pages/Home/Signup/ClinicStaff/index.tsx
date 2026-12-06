@@ -229,7 +229,7 @@ const ClinicStaff: React.FC = () => {
       <AuthLayout
         wide
         title="Join your clinic's team"
-        subtitle="For dentists and receptionists. Your clinic admin approves your account before you can log in."
+        subtitle="For dentists and receptionists. Your clinic admin approves your account before you can sign in."
       >
           <Box component="form" onSubmit={handleSubmit} noValidate>
             <Grid container spacing={2}>
