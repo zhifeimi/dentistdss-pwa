@@ -1,4 +1,4 @@
-import { expect, type Route, test } from '@playwright/test';
+import { expect, type Locator, type Page, type Route, test } from '@playwright/test';
 import { mockAuthenticatedSession, type MockUser } from './support/authenticatedSession';
 
 interface MockSlot {
@@ -74,31 +74,83 @@ function notFoundResponse() {
   };
 }
 
+function buildMockSlot(params: {
+  id: number;
+  dentistId: number;
+  clinicId: number;
+  date: Date;
+  startTime: string;
+  endTime: string;
+}): MockSlot {
+  const dateStr = formatLocalDate(params.date);
+  const dayOfWeek = params.date.getDay();
+  return {
+    id: params.id,
+    dentistId: params.dentistId,
+    clinicId: params.clinicId,
+    date: dateStr,
+    dayOfWeek,
+    dayName: DAYS_OF_WEEK[dayOfWeek].toUpperCase(),
+    startTime: params.startTime,
+    endTime: params.endTime,
+    isBlocked: false,
+    blockReason: null,
+    isActive: true,
+    isRecurring: false,
+    effectiveFrom: dateStr,
+    effectiveUntil: dateStr,
+  };
+}
+
+function expectDateRangeCovers(
+  request: { startDate: string | null; endDate: string | null },
+  dateStr: string,
+): void {
+  expect(request.startDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  expect(request.endDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  expect(request.startDate! <= dateStr && request.endDate! >= dateStr).toBe(true);
+}
+
+async function setTimePickerValue(
+  page: Page,
+  timeGroup: Locator,
+  hours: string,
+  minutes: string,
+  meridiem: 'AM' | 'PM',
+): Promise<void> {
+  const sections: Array<[name: string, input: string, expected: string]> = [
+    ['Hours', hours, hours],
+    ['Minutes', minutes, minutes],
+    ['Meridiem', meridiem === 'PM' ? 'p' : 'a', meridiem],
+  ];
+  for (const [name, input, expected] of sections) {
+    const spinbutton = timeGroup.getByRole('spinbutton', { name });
+    await spinbutton.click();
+    await page.keyboard.type(input);
+    await expect(spinbutton).toHaveText(expected);
+  }
+}
+
 test.describe('Dentist schedule management', () => {
   test('loads seeded availability, creates a weekly slot, blocks, unblocks, and deletes it', async ({ page }) => {
-    const today = new Date();
-    const todayStr = formatLocalDate(today);
-    const todayDow = today.getDay();
+    // Pin browser clock to a fixed midday local date-time so Node and browser agree without midnight drift.
+    const fixedNow = new Date(2026, 5, 10, 12, 0, 0);
+    await page.clock.setFixedTime(fixedNow);
+
+    const todayStr = formatLocalDate(fixedNow);
+    const todayDow = fixedNow.getDay();
     const todayDayLabel = DAYS_OF_WEEK[todayDow];
 
     let nextSlotId = 201;
     const slots: MockSlot[] = [
-      {
+      buildMockSlot({
         id: 101,
-        dentistId: 7,
-        clinicId: 3,
-        date: todayStr,
-        dayOfWeek: todayDow,
-        dayName: todayDayLabel.toUpperCase(),
+        dentistId: dentistUser.id,
+        clinicId: dentistUser.clinicId,
+        date: fixedNow,
         startTime: '09:00:00',
         endTime: '12:00:00',
-        isBlocked: false,
-        blockReason: null,
-        isActive: true,
-        isRecurring: false,
-        effectiveFrom: todayStr,
-        effectiveUntil: todayStr,
-      },
+      }),
     ];
 
     const unexpectedApiCalls: string[] = [];
@@ -147,54 +199,38 @@ test.describe('Dentist schedule management', () => {
         const body = request.postDataJSON() as Record<string, unknown>;
         createBodies.push(body);
 
-        const isRecurring = Boolean(body.isRecurring);
+        if (!body.isRecurring) {
+          await route.fulfill({
+            status: 400,
+            contentType: 'application/json',
+            body: JSON.stringify({
+              success: false,
+              message: 'Expected recurring availability request',
+            }),
+          });
+          return;
+        }
+
         const targetDow = Number(body.dayOfWeek);
         const start = parseLocalDate(String(body.effectiveFrom));
         const end = parseLocalDate(String(body.effectiveUntil));
         const created: MockSlot[] = [];
 
-        if (isRecurring) {
-          const cursor = new Date(start);
-          while (cursor <= end) {
-            if (cursor.getDay() === targetDow) {
-              const dateStr = formatLocalDate(cursor);
-              created.push({
+        const cursor = new Date(start);
+        while (cursor <= end) {
+          if (cursor.getDay() === targetDow) {
+            created.push(
+              buildMockSlot({
                 id: nextSlotId++,
                 dentistId: Number(body.dentistId),
                 clinicId: Number(body.clinicId),
-                date: dateStr,
-                dayOfWeek: cursor.getDay(),
-                dayName: DAYS_OF_WEEK[cursor.getDay()].toUpperCase(),
+                date: cursor,
                 startTime: String(body.startTime),
                 endTime: String(body.endTime),
-                isBlocked: false,
-                blockReason: null,
-                isActive: true,
-                isRecurring: false,
-                effectiveFrom: dateStr,
-                effectiveUntil: dateStr,
-              });
-            }
-            cursor.setDate(cursor.getDate() + 1);
+              }),
+            );
           }
-        } else {
-          const dateStr = formatLocalDate(start);
-          created.push({
-            id: nextSlotId++,
-            dentistId: Number(body.dentistId),
-            clinicId: Number(body.clinicId),
-            date: dateStr,
-            dayOfWeek: start.getDay(),
-            dayName: DAYS_OF_WEEK[start.getDay()].toUpperCase(),
-            startTime: String(body.startTime),
-            endTime: String(body.endTime),
-            isBlocked: false,
-            blockReason: null,
-            isActive: true,
-            isRecurring: false,
-            effectiveFrom: dateStr,
-            effectiveUntil: dateStr,
-          });
+          cursor.setDate(cursor.getDate() + 1);
         }
 
         slots.push(...created);
@@ -267,11 +303,7 @@ test.describe('Dentist schedule management', () => {
       page.locator('.rbc-event').filter({ hasText: '9:00 AM - 12:00 PM' }),
     ).toBeVisible();
     expect(getRequests.length).toBeGreaterThanOrEqual(1);
-    expect(getRequests[0].startDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect(getRequests[0].endDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect(getRequests[0].startDate! <= todayStr && getRequests[0].endDate! >= todayStr).toBe(
-      true,
-    );
+    expectDateRangeCovers(getRequests[0], todayStr);
 
     // 2. Create a weekly slot through the Add Availability dialog and verify across reload
     await page.getByRole('button', { name: 'Add availability' }).click();
@@ -282,13 +314,20 @@ test.describe('Dentist schedule management', () => {
     await addDialog.getByRole('combobox').click();
     await page.getByRole('option', { name: todayDayLabel, exact: true }).click();
 
-    const startTimeGroup = addDialog.getByRole('group', { name: 'Start time' });
-    await startTimeGroup.getByRole('spinbutton', { name: 'Hours' }).click();
-    await page.keyboard.type('0200p');
-
-    const endTimeGroup = addDialog.getByRole('group', { name: 'End time' });
-    await endTimeGroup.getByRole('spinbutton', { name: 'Hours' }).click();
-    await page.keyboard.type('0400p');
+    await setTimePickerValue(
+      page,
+      addDialog.getByRole('group', { name: 'Start time' }),
+      '02',
+      '00',
+      'PM',
+    );
+    await setTimePickerValue(
+      page,
+      addDialog.getByRole('group', { name: 'End time' }),
+      '04',
+      '00',
+      'PM',
+    );
 
     const createRequestPromise = page.waitForRequest(
       (req) => req.url().endsWith('/api/appointment/availability') && req.method() === 'POST',
@@ -310,10 +349,14 @@ test.describe('Dentist schedule management', () => {
       effectiveFrom: todayStr,
     });
 
+    const getCountBeforeReload = getRequests.length;
     await page.reload();
     await expect(page.getByRole('heading', { name: 'Your availability' })).toBeVisible();
     await expect(seededSlotChip).toBeVisible();
     await expect(newSlotChip).toBeVisible();
+    const postReloadGets = getRequests.slice(getCountBeforeReload);
+    expect(postReloadGets.length).toBeGreaterThanOrEqual(1);
+    expectDateRangeCovers(postReloadGets[0], todayStr);
 
     // Switch to Week view so the calendar shows this week's slots cleanly without month overflow
     await page.getByRole('button', { name: 'Week' }).click();
