@@ -235,6 +235,7 @@ export interface UpdateClinicRequest {
 export interface DentistAvailability {
   id: string | number;
   dentistId: number;
+  clinicId?: number;
   date: string; // YYYY-MM-DD format
   startTime: string;
   endTime: string;
@@ -243,9 +244,10 @@ export interface DentistAvailability {
   isActive: boolean;
   isRecurring: boolean;
   dayOfWeek: number;
+  dayName?: string;
   isBlocked?: boolean;
   blockReason?: string;
-  availableSlots: TimeSlot[];
+  availableSlots?: TimeSlot[];
 }
 
 // System Settings types

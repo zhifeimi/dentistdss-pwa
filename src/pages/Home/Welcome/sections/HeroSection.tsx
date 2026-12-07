@@ -63,7 +63,7 @@ const HeroSection: React.FC = () => {
               color: 'text.primary',
             }}
           >
-            Dental care, booked with clarity.
+            Find the dental care close to you, and book with clarity.
           </Typography>
 
           <Typography
