@@ -8,7 +8,6 @@ import {
   Dentist,
   DentistAvailability,
   Holiday,
-  TimeSlot,
   UpdateClinicRequest,
 } from '../types';
 
@@ -62,41 +61,15 @@ const clinicAPI = {
     startDate: string,
     endDate: string,
   ): Promise<DentistAvailability[]> {
-    return api.get(`/api/clinic/dentist-availability/dentist/${dentistId}`, {
+    return api.get(`/api/appointment/availability/dentist/${dentistId}`, {
       params: { startDate, endDate },
     });
   },
 
   /**
-   * Get dentist availability for a specific date
-   * @param dentistId - The dentist's user ID
-   * @param date - Date in YYYY-MM-DD format
-   * @returns Array of availability objects
-   */
-  async getDentistAvailabilityByDate(
-    dentistId: number,
-    date: string,
-  ): Promise<DentistAvailability[]> {
-    return api.get(`/api/clinic/dentist-availability/dentist/${dentistId}/date/${date}`);
-  },
-
-  /**
-   * Get available slots for a dentist
-   * @param dentistId - The dentist's user ID
-   * @param clinicId - The clinic ID
-   * @param date - Date in YYYY-MM-DD format
-   * @returns Array of available slot objects
-   */
-  async getAvailableSlots(dentistId: number, clinicId: number, date: string): Promise<TimeSlot[]> {
-    return api.get('/api/clinic/dentist-availability/available-slots', {
-      params: { dentistId, clinicId, date },
-    });
-  },
-
-  /**
-   * Create new availability slot
+   * Create new availability slots
    * @param availabilityData - Availability data object
-   * @returns Created availability object
+   * @returns Array of created availability objects (one per created date)
    */
   async createAvailability(availabilityData: {
     dentistId: number;
@@ -107,8 +80,8 @@ const clinicAPI = {
     isRecurring: boolean;
     effectiveFrom: string;
     effectiveUntil: string;
-  }): Promise<DentistAvailability> {
-    return api.post('/api/clinic/dentist-availability', availabilityData);
+  }): Promise<DentistAvailability[]> {
+    return api.post('/api/appointment/availability', availabilityData);
   },
 
   /**
@@ -118,7 +91,7 @@ const clinicAPI = {
    * @returns Updated availability object
    */
   async blockAvailabilitySlot(id: number, reason: string): Promise<DentistAvailability> {
-    return api.put(`/api/clinic/dentist-availability/${id}/block`, { reason });
+    return api.put(`/api/appointment/availability/${id}/block`, { reason });
   },
 
   /**
@@ -127,16 +100,15 @@ const clinicAPI = {
    * @returns Updated availability object
    */
   async unblockAvailabilitySlot(id: number): Promise<DentistAvailability> {
-    return api.put(`/api/clinic/dentist-availability/${id}/unblock`);
+    return api.put(`/api/appointment/availability/${id}/unblock`);
   },
 
   /**
    * Delete an availability slot
    * @param id - Availability slot ID
-   * @returns Success response
    */
   async deleteAvailabilitySlot(id: number): Promise<void> {
-    return api.delete(`/api/clinic/dentist-availability/${id}`);
+    return api.delete(`/api/appointment/availability/${id}`);
   },
 
   /**
@@ -185,12 +157,56 @@ const clinicAPI = {
   // Clinical Notes API Methods
 
   /**
-   * Get patient records for a specific dentist
+   * One row per patient, built from the dentist's clinical notes.
+   *
+   * A signed note beats a draft; then the latest visit wins. A note's visit
+   * date is the createdAt of the original note it amends (amendments are new
+   * rows linked by parentNoteId), so a late amendment or late signature never
+   * moves "last visit". Within one visit the newest version supplies the row.
    * @param dentistId - The dentist's user ID
-   * @returns Array of patient record objects
    */
   async getDentistPatientRecords(dentistId: number): Promise<any[]> {
-    return api.get(`/api/clinic/clinical-note/dentist/${dentistId}`);
+    const notes = (((await api.get(`/api/clinical-records/note/dentist/${dentistId}`)) as any[]) ?? [])
+      .filter(Boolean);
+    const byId = new Map(notes.map((note) => [note.id, note]));
+    const toMillis = (value?: string | null) => {
+      const parsed = Date.parse(value ?? '');
+      return Number.isNaN(parsed) ? Number.NEGATIVE_INFINITY : parsed;
+    };
+    const visitAt = (note: any): string | undefined => {
+      let root = note;
+      // Bounded walk up the amendment chain, in case of malformed parent links.
+      for (let i = 0; i < notes.length && byId.has(root.parentNoteId); i++) {
+        root = byId.get(root.parentNoteId);
+      }
+      return root.createdAt;
+    };
+    const rank = (note: any) => [
+      note.isDraft !== true && note.signedAt ? 1 : 0,
+      toMillis(visitAt(note)),
+      toMillis(note.createdAt),
+    ];
+    const isNewer = (a: any, b: any) => {
+      const [ra, rb] = [rank(a), rank(b)];
+      const i = ra.findIndex((value, index) => value !== rb[index]);
+      return i !== -1 && ra[i] > rb[i];
+    };
+
+    const latest = new Map<string, any>();
+    notes.forEach((note, index) => {
+      const key = note.patientId != null ? `patient:${note.patientId}` : `note:${note.id ?? index}`;
+      const current = latest.get(key);
+      if (!current || isNewer(note, current)) {
+        latest.set(key, note);
+      }
+    });
+
+    return Array.from(latest.values()).map((note) => ({
+      id: note.patientId ?? note.id,
+      patientName: note.patientName,
+      lastVisit: visitAt(note)?.slice(0, 10),
+      treatment: note.treatmentPerformed ?? note.diagnosis,
+    }));
   },
 
   /**
@@ -199,7 +215,7 @@ const clinicAPI = {
    * @returns Array of patient record objects
    */
   async getClinicPatientRecords(clinicId: number): Promise<any[]> {
-    return api.get(`/api/clinic/clinical-note/clinic/${clinicId}`);
+    return api.get(`/api/clinic/${clinicId}/patients`);
   },
 
   // Holiday Management API Methods (clinic-service /clinic/{clinicId}/holidays)
