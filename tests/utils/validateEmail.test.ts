@@ -5,7 +5,7 @@ import useFormValidation from '../../src/hooks/useFormValidation';
 const validateEmail = (email: string) => renderHook(() => useFormValidation()).result.current.validateEmail(email);
 
 describe('validateEmail', () => {
-  it.each(['sam@harbour.com.au', 'sam@smile.dental', 'sam+clinic@gmail.com', "o'neil@clinic.health"])(
+  it.each(['sam@harbour.com.au', 'sam@smile.dental', 'sam+clinic@example.com', "o'neil@clinic.health"])(
     'accepts %s',
     (email) => {
       expect(validateEmail(email)).toBe('');

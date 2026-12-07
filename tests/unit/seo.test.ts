@@ -210,20 +210,16 @@ describe('SEO tags', () => {
     expect(types).toEqual(['Organization', 'WebSite']);
   });
 
-  it('names Zhifei.org and its official profiles as the organisation behind DentistDSS', () => {
+  it('describes DentistDSS without personal profiles', () => {
     const organization = tagsFor('/')
       .flatMap((tag) => tag.tag === 'script' ? [JSON.parse(tag.text)] : [])
       .find((node) => node['@type'] === 'Organization');
     expect(organization).toMatchObject({
       name: 'DentistDSS',
       url: 'https://dentist.zhifei.org/',
-      parentOrganization: {
-        '@type': 'Organization',
-        name: 'Zhifei.org',
-        url: 'https://zhifei.org',
-        sameAs: ['https://zhifeis.tech', 'https://www.linkedin.com/in/zhifeimi/', 'https://github.com/zhifeimi'],
-      },
     });
+    expect(organization).not.toHaveProperty('parentOrganization');
+    expect(organization).not.toHaveProperty('sameAs');
   });
 
   it('escapes "<" so JSON-LD cannot close its script element', () => {

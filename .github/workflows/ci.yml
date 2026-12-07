@@ -23,12 +23,18 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
 
-      - name: Reject agent plan files
+      - name: Reject files that must never be committed
         run: |
-          # Coding-agent plans/specs (superpowers, Codex, ...) must never land
-          # in this public repository.
+          # Coding-agent plans/specs (superpowers, Codex, ...) and personal
+          # identifiers must never land in this public repository.
           if git ls-files | grep -E '(^|/)(docs/superpowers|\.superpowers|docs/plans|\.codex|\.agent)/|(^|/)[^/]*(PLANS?|[._-][Pp]lans?)\.md$'; then
             echo "::error::agent plan files are tracked; keep plans outside the repository" >&2
+            exit 1
+          fi
+          # Personal data: per-file author tags and personal or university
+          # mailbox addresses. dentistdss@gmail.com is the project contact.
+          if git grep -n -I -P '(?<![\w.%+-])(?!dentistdss@gmail\.com\b)[\w.%+-]+@(?:gmail|googlemail|outlook|hotmail|live|msn|yahoo|icloud|me|qq|163|126|proton|protonmail)\.[a-z]{2,}(?:\.[a-z]{2})?\b|(?<![\w.%+-])[\w.%+-]+@(?:[\w-]+\.)*(?:edu|ac)\.[a-z]{2}\b|(?<![\w.%+-])[\w.%+-]+@(?:[\w-]+\.)+edu\b|^\s*\*\s*@(?:author|email|github)\b' -- . ':!*.lock'; then
+            echo "::error::personal identifiers found; Git already records authorship" >&2
             exit 1
           fi
 
