@@ -23,6 +23,15 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
 
+      - name: Reject agent plan files
+        run: |
+          # Coding-agent plans/specs (superpowers, Codex, ...) must never land
+          # in this public repository.
+          if git ls-files | grep -E '(^|/)(docs/superpowers|\.superpowers|docs/plans|\.codex|\.agent)/|(^|/)[^/]*(PLANS?|[._-][Pp]lans?)\.md$'; then
+            echo "::error::agent plan files are tracked; keep plans outside the repository" >&2
+            exit 1
+          fi
+
       - name: Set up Deno 2.9.2
         uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2
         with:
