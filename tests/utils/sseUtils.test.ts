@@ -28,8 +28,17 @@ const streamResponse = (
 const encode = (value: string): Uint8Array => new TextEncoder().encode(value);
 
 describe('readSSEStream', () => {
+  it('removes only the single space after the data colon', async () => {
+    const response = sseResponse('data:no-space\n\ndata:   two-extra\n\n');
+
+    await expect(readSSEStream(response)).resolves.toEqual({
+      kind: 'completed',
+      text: 'no-space  two-extra',
+    });
+  });
+
   it('reads LF-delimited events and joins repeated data fields with newlines', async () => {
-    const response = sseResponse('data: first\ndata: second\n\ndata: third\n\n');
+    const response = sseResponse('data: first\ndata: second\n\ndata:  third\n\n');
 
     await expect(readSSEStream(response)).resolves.toEqual({
       kind: 'completed',
@@ -95,9 +104,9 @@ describe('readSSEStream', () => {
     });
   });
 
-  it('reports the characterized cumulative text', async () => {
+  it('reports the cumulative text to the observer', async () => {
     const response = sseResponse(
-      'data: Hello\n\ndata: world\n\ndata: !\n\ndata: [DONE]\n\n',
+      'data: Hello\n\ndata:  world\n\ndata: !\n\ndata: [DONE]\n\n',
     );
     const onText = vi.fn();
 
@@ -111,14 +120,41 @@ describe('readSSEStream', () => {
     ]);
   });
 
-  it('preserves the existing punctuation and spacing characterization', async () => {
-    const response = sseResponse('data: Hello\n\ndata: ,\n\ndata:  world\n\n');
+  it('keeps raw token text exactly, including leading spaces and sub-word splits', async () => {
+    // Spring WebFlux writes each line of a Flux<String> element as "data: " + line.
+    const tokens = ['I', '’m', ' tooth', 'ache', ' **', 'urg', 'ent', '**', '/j', 'aw', '\n', '-', ' ok'];
+    const body = tokens
+      .map((token) => token.split('\n').map((line) => `data: ${line}`).join('\n') + '\n\n')
+      .join('');
 
-    await expect(readSSEStream(response)).resolves.toEqual({
+    await expect(readSSEStream(sseResponse(body))).resolves.toEqual({
       kind: 'completed',
-      text: 'Hello, world',
+      text: 'I’m toothache **urgent**/jaw\n- ok',
     });
   });
+
+  it('concatenates JSON chunk content exactly as sent', async () => {
+    const body = ['I', '’m', ' tooth', 'ache', ' **', 'urg', 'ent', '**', '\n\n', '- ', '48', ' hours']
+      .map((content) => `data: ${JSON.stringify({ choices: [{ delta: { content } }] })}\n\n`)
+      .join('');
+
+    await expect(readSSEStream(sseResponse(`${body}data: [DONE]\n\n`))).resolves.toEqual({
+      kind: 'completed',
+      text: 'I’m toothache **urgent**\n\n- 48 hours',
+    });
+  });
+
+  it.each(['48', 'true', 'null', '"quoted"', '[1]'])(
+    'treats the raw token %s as text instead of JSON',
+    async (token) => {
+      const response = sseResponse(`data: Value \n\ndata: ${token}\n\ndata:  end\n\n`);
+
+      await expect(readSSEStream(response)).resolves.toEqual({
+        kind: 'completed',
+        text: `Value ${token} end`,
+      });
+    },
+  );
 
   it('returns partial text on cancellation and cancels and releases the reader', async () => {
     let readCount = 0;

@@ -4,7 +4,6 @@ import { CssBaseline } from '@mui/material';
 import { ThemeProvider } from '@mui/material/styles';
 import { useAuth } from './context/auth';
 import useDarkMode from './hooks/useDarkMode';
-import './styles/App.scss';
 import GlobalSnackbar from './components/GlobalSnackbar';
 import AppShell from './components/AppShell';
 import { NotificationProvider } from './components/NotificationSystem';

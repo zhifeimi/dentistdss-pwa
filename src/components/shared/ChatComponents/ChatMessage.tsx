@@ -8,6 +8,7 @@ import {
   ListItemAvatar,
   CircularProgress,
 } from '@mui/material';
+import MarkdownMessage from './MarkdownMessage';
 
 interface ChatMessage {
   id: string | number;
@@ -42,6 +43,11 @@ const ChatMessage: React.FC<ChatMessageProps> = ({
   isStreaming = false
 }) => {
   const isUser = message.type === 'user';
+  const streamingIndicator = (message.isStreaming || isStreaming) && (
+    <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', ml: 1 }}>
+      <CircularProgress size={16} />
+    </Box>
+  );
   
   return (
     <ListItem
@@ -78,14 +84,17 @@ const ChatMessage: React.FC<ChatMessageProps> = ({
           color: isUser ? 'primary.contrastText' : 'text.primary',
         }}
       >
-        <Typography variant="body1" sx={{ whiteSpace: 'pre-wrap' }}>
-          {message.content}
-          {(message.isStreaming || isStreaming) && (
-            <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', ml: 1 }}>
-              <CircularProgress size={16} />
-            </Box>
-          )}
-        </Typography>
+        {isUser ? (
+          <Typography variant="body1" sx={{ whiteSpace: 'pre-wrap' }}>
+            {message.content}
+            {streamingIndicator}
+          </Typography>
+        ) : (
+          <Box sx={{ typography: 'body1' }}>
+            <MarkdownMessage>{message.content}</MarkdownMessage>
+            {streamingIndicator}
+          </Box>
+        )}
         <Typography variant="caption" sx={{ 
           opacity: 0.7,
           display: 'block',

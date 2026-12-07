@@ -58,7 +58,10 @@ const parseEvent = (eventBlock: string): EventRecord | undefined => {
 
     const separator = line.indexOf(':');
     const field = separator < 0 ? line : line.slice(0, separator);
-    const value = separator < 0 ? '' : line.slice(separator + 1).trim();
+    // Per the SSE spec, drop only the single space after the colon. Spring writes
+    // "data: " + payload, so any further leading space belongs to the token.
+    const rawValue = separator < 0 ? '' : line.slice(separator + 1);
+    const value = rawValue.startsWith(' ') ? rawValue.slice(1) : rawValue;
 
     if (field === 'data') {
       dataLines.push(value);
@@ -88,8 +91,13 @@ const findEvent = (buffer: string): { block: string; rest: string } | undefined 
 
 const parseChunk = (data: string): RenderToken => {
   const marker = data.trim();
-  if (marker === '[DONE]' || marker === 'null') {
+  if (marker === '[DONE]') {
     return { content: '', complete: true };
+  }
+
+  // Only JSON objects are chunks; anything else ("48", "null", "{") is raw token text.
+  if (!marker.startsWith('{')) {
+    return { content: data, complete: false };
   }
 
   let parsed: unknown;
@@ -97,10 +105,6 @@ const parseChunk = (data: string): RenderToken => {
     parsed = JSON.parse(data);
   } catch (_) {
     return { content: data, complete: false };
-  }
-
-  if (parsed === null) {
-    return { content: '', complete: true };
   }
 
   if (!isRecord(parsed) || !Array.isArray(parsed.choices) || parsed.choices.length === 0) {
@@ -137,12 +141,6 @@ const parseChunk = (data: string): RenderToken => {
   };
 };
 
-// This predicate intentionally preserves the spacing behavior of the former reader.
-const needsRenderedSpace = (currentText: string, incomingText: string): boolean =>
-  currentText.length > 0 &&
-  !incomingText.match(/^[.,!?;:)}\]"']/) &&
-  !currentText.match(/[(\[{"'\s]$/);
-
 const renderEvent = (
   event: EventRecord,
   currentText: string,
@@ -155,7 +153,7 @@ const renderEvent = (
   const token = parseChunk(event.data);
   let text = currentText;
   if (token.content) {
-    text += needsRenderedSpace(text, token.content) ? ` ${token.content}` : token.content;
+    text += token.content;
     if (onText) {
       try {
         onText(text);
