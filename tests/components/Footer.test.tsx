@@ -26,13 +26,12 @@ describe('Footer', () => {
     );
   });
 
-  it('credits Zhifei.org as the maker', () => {
+  it('shows the copyright line without a personal credit', () => {
     renderFooter();
 
     const footer = screen.getByRole('contentinfo');
-    expect(footer).toHaveTextContent(/DentistDSS by Zhifei\.org\. All rights reserved\./);
-    expect(within(footer).getByRole('link', { name: 'Zhifei.org' })).toHaveAttribute('href', 'https://zhifei.org');
-    expect(footer).not.toHaveTextContent('Zhifei Mi');
+    expect(footer).toHaveTextContent(/DentistDSS\. All rights reserved\./);
+    expect(footer).not.toHaveTextContent(/zhifei/i);
   });
 
   it.each(['Privacy Policy', /Terms (?:and|&) Conditions/i])('scrolls to the top when opening %s', (name) => {

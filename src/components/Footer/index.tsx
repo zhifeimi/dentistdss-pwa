@@ -151,11 +151,7 @@ const Footer: React.FC = () => {
           }}
         >
           <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-            © {new Date().getFullYear()} {config.app.name} by{' '}
-            <Link href="https://zhifei.org" color="inherit" sx={{ fontWeight: 600 }}>
-              Zhifei.org
-            </Link>
-            . All rights reserved.
+            © {new Date().getFullYear()} {config.app.name}. All rights reserved.
           </Typography>
           <Typography variant="body2" sx={{ color: 'text.secondary' }}>
             Dental directory and practice software, services limited in Australia

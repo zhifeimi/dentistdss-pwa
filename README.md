@@ -1,6 +1,9 @@
 # DentistDSS PWA
 
-DentistDSS is a React progressive web application for dental health education, AI-assisted guidance, clinic discovery, appointment booking, and role-based clinic workflows. It is the frontend for the [DentistDSS Spring Boot microservices](../dentistdss-microservices) backend.
+[![Frontend CI](https://github.com/zhifeimi/dentistdss-pwa/actions/workflows/ci.yml/badge.svg)](https://github.com/zhifeimi/dentistdss-pwa/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/zhifeimi/dentistdss-pwa/actions/workflows/codeql.yml/badge.svg)](https://github.com/zhifeimi/dentistdss-pwa/actions/workflows/codeql.yml)
+
+DentistDSS is a React progressive web application for dental health education, AI-assisted guidance, clinic discovery, appointment booking, and role-based clinic workflows. It is the frontend for the [DentistDSS Spring Boot microservices](https://github.com/zhifeimi/dentistdss-microservices) backend.
 
 Production: [https://dentist.zhifei.org](https://dentist.zhifei.org) (also [https://dentist.mizhifei.press](https://dentist.mizhifei.press))
 
@@ -186,3 +189,19 @@ Vercel creates Preview deployments for pull requests and feature branches; pushe
 Set `VITE_API_HOST=https://api.mizhifei.press` and `VITE_GOOGLE_CLIENT_ID` in the Vercel Production environment. Point Preview deployments at a separate staging API, or leave the host empty, so previews cannot reach production data. A new production origin must also be added to the backend CORS allowlist and to the Google OAuth client's Authorized JavaScript origins.
 
 GitHub Actions runs the dependency audit, checks, tests, production build, CodeQL analysis, and Vercel contract validation.
+
+## Security
+
+Report vulnerabilities privately as described in
+[SECURITY.md](.github/SECURITY.md). Do not open public issues for them.
+
+## Contributing
+
+See [CONTRIBUTING.md](.github/CONTRIBUTING.md) and the
+[Code of Conduct](.github/CODE_OF_CONDUCT.md).
+
+## License
+
+This project is not open-source licensed. No license is granted, so all
+rights are reserved. GitHub's Terms of Service allow viewing and forking on
+GitHub only.
