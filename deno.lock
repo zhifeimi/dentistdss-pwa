@@ -13,7 +13,7 @@
     "npm:@react-google-maps/api@^2.20.8": "2.20.8_react@19.3.1_react-dom@19.3.1",
     "npm:@react-oauth/google@~0.13.5": "0.13.5_react@19.3.1_react-dom@19.3.1",
     "npm:@testing-library/dom@^10.4.2": "10.4.2",
-    "npm:@testing-library/jest-dom@^7.0.1": "7.0.1_@testing-library+dom@10.4.2_vitest@5.0.5__@vitest+coverage-v8@5.0.5__jsdom@31.0.1__vite@8.3.4_jsdom@31.0.1",
+    "npm:@testing-library/jest-dom@8": "8.0.0_@testing-library+dom@10.4.2_vitest@5.0.5",
     "npm:@testing-library/react@^16.3.3": "16.3.3_@testing-library+dom@10.4.2_@types+react@19.3.0_@types+react-dom@19.3.0_react@19.3.1_react-dom@19.3.1",
     "npm:@testing-library/user-event@^14.6.8": "14.6.8_@testing-library+dom@10.4.2",
     "npm:@types/react-big-calendar@^1.16.3": "1.16.3",
@@ -641,8 +641,8 @@
         "pretty-format"
       ]
     },
-    "@testing-library/jest-dom@7.0.1_@testing-library+dom@10.4.2_vitest@5.0.5__@vitest+coverage-v8@5.0.5__jsdom@31.0.1__vite@8.3.4_jsdom@31.0.1": {
-      "integrity": "sha512-oMDTC3oA+6CXSO2JZnvOI7CA6oVub6kij5ggk9ohwye5slmkwxYDXcPOVxgMw/RQlticjtO0C1RZkR97HgrWMw==",
+    "@testing-library/jest-dom@8.0.0_@testing-library+dom@10.4.2_vitest@5.0.5": {
+      "integrity": "sha512-Nu45KEeFgP/ydCMipnisMblq6YHViqEFi3fKN0a40s+zdKDDD7vEPCEavS0i7i4RxmclcEIL8q2o42pu+WgNgg==",
       "dependencies": [
         "@adobe/css-tools",
         "@testing-library/dom",
@@ -2321,7 +2321,7 @@
         "npm:@react-google-maps/api@^2.20.8",
         "npm:@react-oauth/google@~0.13.5",
         "npm:@testing-library/dom@^10.4.2",
-        "npm:@testing-library/jest-dom@^7.0.1",
+        "npm:@testing-library/jest-dom@8",
         "npm:@testing-library/react@^16.3.3",
         "npm:@testing-library/user-event@^14.6.8",
         "npm:@types/react-big-calendar@^1.16.3",
