@@ -28,17 +28,17 @@ const streamResponse = (
 const encode = (value: string): Uint8Array => new TextEncoder().encode(value);
 
 describe('readSSEStream', () => {
-  it('removes only the single space after the data colon', async () => {
-    const response = sseResponse('data:no-space\n\ndata:   two-extra\n\n');
+  it('keeps the data value verbatim, including a leading space', async () => {
+    const response = sseResponse('data:no-space\n\ndata: one\n\ndata:  two\n\n');
 
     await expect(readSSEStream(response)).resolves.toEqual({
       kind: 'completed',
-      text: 'no-space  two-extra',
+      text: 'no-space one  two',
     });
   });
 
   it('reads LF-delimited events and joins repeated data fields with newlines', async () => {
-    const response = sseResponse('data: first\ndata: second\n\ndata:  third\n\n');
+    const response = sseResponse('data:first\ndata:second\n\ndata: third\n\n');
 
     await expect(readSSEStream(response)).resolves.toEqual({
       kind: 'completed',
@@ -47,7 +47,7 @@ describe('readSSEStream', () => {
   });
 
   it('reads CRLF-delimited events', async () => {
-    const response = sseResponse('data: Hello\r\ndata: world\r\n\r\ndata: !\r\n\r\n');
+    const response = sseResponse('data:Hello\r\ndata:world\r\n\r\ndata:!\r\n\r\n');
 
     await expect(readSSEStream(response)).resolves.toEqual({
       kind: 'completed',
@@ -56,7 +56,7 @@ describe('readSSEStream', () => {
   });
 
   it('accepts plain text event data', async () => {
-    const response = sseResponse('data: plain text\n\n');
+    const response = sseResponse('data:plain text\n\n');
 
     await expect(readSSEStream(response)).resolves.toEqual({
       kind: 'completed',
@@ -66,7 +66,7 @@ describe('readSSEStream', () => {
 
   it('parses an OpenAI-shaped chunk using a local wire shape', async () => {
     const chunk = JSON.stringify({ choices: [{ delta: { content: 'Hello' } }] });
-    const response = sseResponse(`data: ${chunk}\n\n`);
+    const response = sseResponse(`data:${chunk}\n\n`);
 
     await expect(readSSEStream(response)).resolves.toEqual({
       kind: 'completed',
@@ -76,14 +76,14 @@ describe('readSSEStream', () => {
 
   it('rejects an OpenAI chunk whose content field has an invalid type', async () => {
     const chunk = JSON.stringify({ choices: [{ delta: { content: 123 } }] });
-    const response = sseResponse(`data: ${chunk}\n\n`);
+    const response = sseResponse(`data:${chunk}\n\n`);
 
     await expect(readSSEStream(response)).rejects.toBeInstanceOf(SSEProtocolError);
   });
 
   it('stops at completion markers without rendering them', async () => {
     const onText = vi.fn();
-    const response = sseResponse('data: Hello\n\ndata: [DONE]\n\ndata: ignored\n\n');
+    const response = sseResponse('data:Hello\n\ndata:[DONE]\n\ndata:ignored\n\n');
 
     await expect(readSSEStream(response, { onText })).resolves.toEqual({
       kind: 'completed',
@@ -94,7 +94,7 @@ describe('readSSEStream', () => {
   });
 
   it('flushes a split UTF-8 code point at EOF', async () => {
-    const bytes = encode('data: hi 🙂\n\n');
+    const bytes = encode('data:hi 🙂\n\n');
     const splitAt = bytes.length - 2;
     const response = streamResponse([bytes.slice(0, splitAt), bytes.slice(splitAt)]);
 
@@ -106,7 +106,7 @@ describe('readSSEStream', () => {
 
   it('reports the cumulative text to the observer', async () => {
     const response = sseResponse(
-      'data: Hello\n\ndata:  world\n\ndata: !\n\ndata: [DONE]\n\n',
+      'data:Hello\n\ndata: world\n\ndata:!\n\ndata:[DONE]\n\n',
     );
     const onText = vi.fn();
 
@@ -121,10 +121,10 @@ describe('readSSEStream', () => {
   });
 
   it('keeps raw token text exactly, including leading spaces and sub-word splits', async () => {
-    // Spring WebFlux writes each line of a Flux<String> element as "data: " + line.
+    // Spring WebFlux writes each line of a Flux<String> element as "data:" + line, with no space.
     const tokens = ['I', '’m', ' tooth', 'ache', ' **', 'urg', 'ent', '**', '/j', 'aw', '\n', '-', ' ok'];
     const body = tokens
-      .map((token) => token.split('\n').map((line) => `data: ${line}`).join('\n') + '\n\n')
+      .map((token) => token.split('\n').map((line) => `data:${line}`).join('\n') + '\n\n')
       .join('');
 
     await expect(readSSEStream(sseResponse(body))).resolves.toEqual({
@@ -135,19 +135,19 @@ describe('readSSEStream', () => {
 
   it('concatenates JSON chunk content exactly as sent', async () => {
     const body = ['I', '’m', ' tooth', 'ache', ' **', 'urg', 'ent', '**', '\n\n', '- ', '48', ' hours']
-      .map((content) => `data: ${JSON.stringify({ choices: [{ delta: { content } }] })}\n\n`)
+      .map((content) => `data:${JSON.stringify({ choices: [{ delta: { content } }] })}\n\n`)
       .join('');
 
-    await expect(readSSEStream(sseResponse(`${body}data: [DONE]\n\n`))).resolves.toEqual({
+    await expect(readSSEStream(sseResponse(`${body}data:[DONE]\n\n`))).resolves.toEqual({
       kind: 'completed',
       text: 'I’m toothache **urgent**\n\n- 48 hours',
     });
   });
 
-  it.each(['48', 'true', 'null', '"quoted"', '[1]'])(
+  it.each(['48', 'true', 'null', '"quoted"', '[1]', '{', '{}', '{"a":1}'])(
     'treats the raw token %s as text instead of JSON',
     async (token) => {
-      const response = sseResponse(`data: Value \n\ndata: ${token}\n\ndata:  end\n\n`);
+      const response = sseResponse(`data:Value \n\ndata:${token}\n\ndata: end\n\n`);
 
       await expect(readSSEStream(response)).resolves.toEqual({
         kind: 'completed',
@@ -167,7 +167,7 @@ describe('readSSEStream', () => {
       read: vi.fn(() => {
         readCount += 1;
         if (readCount === 1) {
-          return Promise.resolve({ done: false, value: encode('data: partial\n\n') });
+          return Promise.resolve({ done: false, value: encode('data:partial\n\n') });
         }
         return new Promise((resolve) => {
           resolvePendingRead = resolve;
@@ -199,7 +199,7 @@ describe('readSSEStream', () => {
       read: vi.fn(() => {
         readCount += 1;
         if (readCount === 1) {
-          return Promise.resolve({ done: false, value: encode('data: partial\n\n') });
+          return Promise.resolve({ done: false, value: encode('data:partial\n\n') });
         }
         return Promise.reject(cause);
       }),
@@ -225,7 +225,7 @@ describe('readSSEStream', () => {
     const cancel = vi.fn(async () => {});
     const releaseLock = vi.fn();
     const reader: ReadableStreamDefaultReader<Uint8Array> = {
-      read: vi.fn(() => Promise.resolve({ done: false, value: encode('data: partial\n\n') })),
+      read: vi.fn(() => Promise.resolve({ done: false, value: encode('data:partial\n\n') })),
       cancel,
       releaseLock,
       closed: Promise.resolve(),
@@ -261,14 +261,15 @@ describe('readSSEStream', () => {
     await expect(readSSEStream(response)).rejects.toBeInstanceOf(SSEProtocolError);
   });
 
-  it('rejects a valid JSON event that is not an OpenAI-shaped chunk', async () => {
-    const response = sseResponse('data: {"unexpected":true}\n\n');
-
-    await expect(readSSEStream(response)).rejects.toBeInstanceOf(SSEProtocolError);
-  });
+  it.each(['{"choices":[]}', '{"choices":[1]}', '{"choices":[{}]}', '{"choices":[{"delta":"text"}]}'])(
+    'rejects the malformed chunk %s',
+    async (chunk) => {
+      await expect(readSSEStream(sseResponse(`data:${chunk}\n\n`))).rejects.toBeInstanceOf(SSEProtocolError);
+    },
+  );
 
   it('returns the explicit result union for a normal stream', async () => {
-    const result: SSEReadResult = await readSSEStream(sseResponse('data: ok\n\n'));
+    const result: SSEReadResult = await readSSEStream(sseResponse('data:ok\n\n'));
 
     expect(result.kind).toBe('completed');
   });

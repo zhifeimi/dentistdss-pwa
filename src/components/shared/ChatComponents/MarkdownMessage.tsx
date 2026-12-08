@@ -8,8 +8,9 @@ const components: Components = {
 };
 
 /**
- * Renders AI chat replies as Markdown. Raw HTML stays disabled because the
- * text comes from a language model; react-markdown escapes it by default.
+ * Renders AI chat replies as Markdown. The text comes from a language model, so
+ * raw HTML stays escaped (react-markdown's default) and images are dropped: an
+ * image would fetch a model-chosen URL with no click, which can leak the chat.
  */
 const MarkdownMessage: React.FC<{ readonly children: string }> = ({ children }) => (
   <Box
@@ -39,7 +40,7 @@ const MarkdownMessage: React.FC<{ readonly children: string }> = ({ children }) 
       '& th, & td': { border: 1, borderColor: 'divider', px: 1, py: 0.5, textAlign: 'left' },
     }}
   >
-    <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+    <ReactMarkdown remarkPlugins={[remarkGfm]} components={components} disallowedElements={['img']}>
       {children}
     </ReactMarkdown>
   </Box>

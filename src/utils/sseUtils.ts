@@ -58,15 +58,15 @@ const parseEvent = (eventBlock: string): EventRecord | undefined => {
 
     const separator = line.indexOf(':');
     const field = separator < 0 ? line : line.slice(0, separator);
-    // Per the SSE spec, drop only the single space after the colon. Spring writes
-    // "data: " + payload, so any further leading space belongs to the token.
-    const rawValue = separator < 0 ? '' : line.slice(separator + 1);
-    const value = rawValue.startsWith(' ') ? rawValue.slice(1) : rawValue;
+    const value = separator < 0 ? '' : line.slice(separator + 1);
 
     if (field === 'data') {
+      // Kept verbatim, unlike the SSE spec, which drops one leading space. Spring
+      // writes "data:" + token with no space, so a leading space is the token's own
+      // (" dental"). JSON chunks and [DONE] are unaffected either way.
       dataLines.push(value);
     } else if (field === 'event') {
-      type = value;
+      type = value.trim();
     }
   }
 
@@ -95,19 +95,21 @@ const parseChunk = (data: string): RenderToken => {
     return { content: '', complete: true };
   }
 
-  // Only JSON objects are chunks; anything else ("48", "null", "{") is raw token text.
-  if (!marker.startsWith('{')) {
-    return { content: data, complete: false };
-  }
-
+  // A chunk is a JSON object with a "choices" array. Anything else ("48", "null",
+  // "{", "{}") is raw token text from a backend that streams plain tokens.
+  // ponytail: per-event guess; once every backend sends chunks, reject non-chunks.
   let parsed: unknown;
   try {
-    parsed = JSON.parse(data);
+    parsed = marker.startsWith('{') ? JSON.parse(data) : undefined;
   } catch (_) {
+    parsed = undefined;
+  }
+
+  if (!isRecord(parsed) || !Array.isArray(parsed.choices)) {
     return { content: data, complete: false };
   }
 
-  if (!isRecord(parsed) || !Array.isArray(parsed.choices) || parsed.choices.length === 0) {
+  if (parsed.choices.length === 0) {
     throw new SSEProtocolError('Invalid SSE data shape.');
   }
 

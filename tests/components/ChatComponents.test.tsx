@@ -91,14 +91,35 @@ describe('ChatMessage', () => {
 
     expect(container.querySelector('img')).toBeNull();
   });
+
+  test('opens AI links in a new tab and drops unsafe links and images', () => {
+    const { container } = render(
+      <ChatMessage
+        message={{
+          id: 1,
+          type: 'ai',
+          content: '[site](https://example.com) [bad](javascript:alert(1)) ![pic](https://example.com/x.png)',
+          timestamp: new Date(),
+        }}
+        aiAvatar="AI"
+      />,
+    );
+
+    const [safe, unsafe] = Array.from(container.querySelectorAll('a'));
+    expect(safe?.getAttribute('href')).toBe('https://example.com');
+    expect(safe?.getAttribute('target')).toBe('_blank');
+    expect(safe?.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(unsafe?.getAttribute('href') ?? '').toBe('');
+    expect(container.querySelector('img')).toBeNull();
+  });
 });
 
 describe('ChatDialog', () => {
-  const renderDialog = (text: string, sender: 'user' | 'bot') =>
+  const renderDialog = (text: string, sender: 'user' | 'bot', extra: { error?: boolean; isStreaming?: boolean } = {}) =>
     render(
       <ChatDialog
         isOpen
-        messages={[{ id: '1', sender, text, timestamp: new Date() }]}
+        messages={[{ id: '1', sender, text, timestamp: new Date(), ...extra }]}
         chatState={{ isLoading: false, error: null, hasError: false }}
         inputValue=""
         onClose={() => {}}
@@ -118,5 +139,17 @@ describe('ChatDialog', () => {
     renderDialog('is **this** bold?', 'user');
 
     expect(screen.getByText('is **this** bold?')).toBeInTheDocument();
+  });
+
+  test('shows bot error messages literally', () => {
+    renderDialog('Sorry, **failed**', 'bot', { error: true });
+
+    expect(screen.getByText('Sorry, **failed**')).toBeInTheDocument();
+  });
+
+  test('shows a placeholder while the bot reply is still empty', () => {
+    renderDialog('', 'bot', { isStreaming: true });
+
+    expect(screen.getByText('Thinking…')).toBeInTheDocument();
   });
 });

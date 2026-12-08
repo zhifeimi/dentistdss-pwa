@@ -260,7 +260,7 @@ export const testUtils = {
   // Create mock SSE response
   createMockSSEResponse: (data: string | string[]): Response => {
     const sseData = Array.isArray(data) ? data : [data];
-    const sseContent = sseData.map(item => `data: ${item}\n\n`).join('');
+    const sseContent = sseData.map(item => `data:${item}\n\n`).join('');
 
     return new Response(sseContent, {
       status: 200,
@@ -276,7 +276,7 @@ export const testUtils = {
     const stream = new ReadableStream({
       start(controller) {
         chunks.forEach(chunk => {
-          controller.enqueue(new TextEncoder().encode(`data: ${chunk}\n\n`));
+          controller.enqueue(new TextEncoder().encode(`data:${chunk}\n\n`));
         });
         controller.enqueue(new TextEncoder().encode('data: [DONE]\n\n'));
         controller.close();
