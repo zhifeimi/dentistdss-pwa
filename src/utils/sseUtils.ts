@@ -58,12 +58,15 @@ const parseEvent = (eventBlock: string): EventRecord | undefined => {
 
     const separator = line.indexOf(':');
     const field = separator < 0 ? line : line.slice(0, separator);
-    const value = separator < 0 ? '' : line.slice(separator + 1).trim();
+    const value = separator < 0 ? '' : line.slice(separator + 1);
 
     if (field === 'data') {
+      // Kept verbatim, unlike the SSE spec, which drops one leading space. Spring
+      // writes "data:" + token with no space, so a leading space is the token's own
+      // (" dental"). JSON chunks and [DONE] are unaffected either way.
       dataLines.push(value);
     } else if (field === 'event') {
-      type = value;
+      type = value.trim();
     }
   }
 
@@ -88,22 +91,25 @@ const findEvent = (buffer: string): { block: string; rest: string } | undefined 
 
 const parseChunk = (data: string): RenderToken => {
   const marker = data.trim();
-  if (marker === '[DONE]' || marker === 'null') {
+  if (marker === '[DONE]') {
     return { content: '', complete: true };
   }
 
+  // A chunk is a JSON object with a "choices" array. Anything else ("48", "null",
+  // "{", "{}") is raw token text from a backend that streams plain tokens.
+  // ponytail: per-event guess; once every backend sends chunks, reject non-chunks.
   let parsed: unknown;
   try {
-    parsed = JSON.parse(data);
+    parsed = marker.startsWith('{') ? JSON.parse(data) : undefined;
   } catch (_) {
+    parsed = undefined;
+  }
+
+  if (!isRecord(parsed) || !Array.isArray(parsed.choices)) {
     return { content: data, complete: false };
   }
 
-  if (parsed === null) {
-    return { content: '', complete: true };
-  }
-
-  if (!isRecord(parsed) || !Array.isArray(parsed.choices) || parsed.choices.length === 0) {
+  if (parsed.choices.length === 0) {
     throw new SSEProtocolError('Invalid SSE data shape.');
   }
 
@@ -137,12 +143,6 @@ const parseChunk = (data: string): RenderToken => {
   };
 };
 
-// This predicate intentionally preserves the spacing behavior of the former reader.
-const needsRenderedSpace = (currentText: string, incomingText: string): boolean =>
-  currentText.length > 0 &&
-  !incomingText.match(/^[.,!?;:)}\]"']/) &&
-  !currentText.match(/[(\[{"'\s]$/);
-
 const renderEvent = (
   event: EventRecord,
   currentText: string,
@@ -155,7 +155,7 @@ const renderEvent = (
   const token = parseChunk(event.data);
   let text = currentText;
   if (token.content) {
-    text += needsRenderedSpace(text, token.content) ? ` ${token.content}` : token.content;
+    text += token.content;
     if (onText) {
       try {
         onText(text);

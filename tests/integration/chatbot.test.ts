@@ -38,7 +38,7 @@ const response = (
   headers: Record<string, string> = { 'content-type': 'text/event-stream' },
 ): Response => new Response(body, { status, headers });
 
-const stream = (text: string): Response => response(`data: ${text}\n\n`);
+const stream = (text: string): Response => response(`data:${text}\n\n`);
 
 const deferred = <T>() => {
   let resolve: (value: T) => void = () => {};
@@ -331,7 +331,7 @@ describe('ChatbotModule', () => {
       read: vi.fn(() => {
         reads += 1;
         if (reads === 1) {
-          return Promise.resolve({ done: false, value: new TextEncoder().encode('data: partial\n\n') });
+          return Promise.resolve({ done: false, value: new TextEncoder().encode('data:partial\n\n') });
         }
         return new Promise<ReadableStreamReadResult<Uint8Array>>((resolve) => {
           resolveRead = resolve;
@@ -398,7 +398,7 @@ describe('ChatbotModule', () => {
     const validChunk = JSON.stringify({ choices: [{ delta: { content: 'partial' } }] });
     const malformedChunk = JSON.stringify({ choices: [{ delta: { content: 123 } }] });
     (exchange.post as ReturnType<typeof vi.fn>).mockResolvedValue(
-      response(`data: ${validChunk}\n\ndata: ${malformedChunk}\n\n`),
+      response(`data:${validChunk}\n\ndata:${malformedChunk}\n\n`),
     );
 
     const error = await expectTransportError(chatbot.send('help', 'question'), 'protocol');
@@ -425,7 +425,7 @@ describe('ChatbotModule', () => {
       read: vi.fn(() => {
         readCount += 1;
         return readCount === 1
-          ? Promise.resolve({ done: false, value: new TextEncoder().encode('data: partial\n\n') })
+          ? Promise.resolve({ done: false, value: new TextEncoder().encode('data:partial\n\n') })
           : Promise.reject(cause);
       }),
       cancel: vi.fn(async () => {}),

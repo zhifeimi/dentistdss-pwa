@@ -14,6 +14,7 @@ import {
 import CloseIcon from '@mui/icons-material/Close';
 import SendIcon from '@mui/icons-material/Send';
 import type { ChatMessage, ChatState } from '../../../hooks/useChatState';
+import MarkdownMessage from '../../shared/ChatComponents/MarkdownMessage';
 
 const MOTION_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
@@ -68,9 +69,15 @@ const MessageItem = memo<{ message: ChatMessage }>(({ message }) => {
         position: 'relative',
       }}
     >
-      <Typography variant="body2" sx={{ color: 'inherit', lineHeight: 1.55, whiteSpace: 'pre-wrap' }}>
-        {message.text || (message.isStreaming ? 'Thinking…' : '')}
-      </Typography>
+      {isUser || message.error || !message.text ? (
+        <Typography variant="body2" sx={{ color: 'inherit', lineHeight: 1.55, whiteSpace: 'pre-wrap' }}>
+          {message.text || (message.isStreaming ? 'Thinking…' : '')}
+        </Typography>
+      ) : (
+        <Box sx={{ typography: 'body2' }}>
+          <MarkdownMessage>{message.text}</MarkdownMessage>
+        </Box>
+      )}
 
       {message.isStreaming && (
         <Box sx={{ display: 'flex', alignItems: 'center', mt: 0.75, gap: 1 }}>

@@ -40,7 +40,7 @@ test.describe('Authenticated chat pages', () => {
       await route.fulfill({
         status: 200,
         headers: { 'content-type': 'text/event-stream' },
-        body: 'data: First\n\ndata: response\n\ndata: [DONE]\n\n',
+        body: 'data:First\n\ndata: response\n\ndata:[DONE]\n\n',
       });
     });
 
@@ -75,7 +75,7 @@ test.describe('Authenticated chat pages', () => {
         await route.fulfill({
           status: 200,
           headers: { 'content-type': 'text/event-stream' },
-          body: 'data: stale\n\ndata: receptionist\n\ndata: [DONE]\n\n',
+          body: 'data:stale\n\ndata: receptionist\n\ndata:[DONE]\n\n',
         });
       } catch (_) {
         // The page aborts this request when the user changes chat modes.
@@ -90,7 +90,7 @@ test.describe('Authenticated chat pages', () => {
       await route.fulfill({
         status: 200,
         headers: { 'content-type': 'text/event-stream' },
-        body: 'data: triage\n\ndata: response\n\ndata: [DONE]\n\n',
+        body: 'data:triage\n\ndata: response\n\ndata:[DONE]\n\n',
       });
     });
 
@@ -149,7 +149,7 @@ test.describe('Authenticated chat pages', () => {
       await route.fulfill({
         status: 200,
         headers: { 'content-type': 'text/event-stream' },
-        body: 'data: Summary\n\ndata: retained\n\ndata: [DONE]\n\n',
+        body: 'data:Summary\n\ndata: retained\n\ndata:[DONE]\n\n',
       });
     });
 
